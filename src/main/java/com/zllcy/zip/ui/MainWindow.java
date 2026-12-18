@@ -1,5 +1,6 @@
 package com.zllcy.zip.ui;
 
+import com.zllcy.zip.AppVersion;
 import com.zllcy.zip.core.ArchiveEntry;
 import com.zllcy.zip.core.ArchiveException;
 import com.zllcy.zip.core.ArchiveFormat;
@@ -466,7 +467,7 @@ public final class MainWindow {
                         "Ctrl+Shift+N：新建文件夹　Ctrl+M：密码管理"));
         MenuItem about = new MenuItem("关于");
         about.setOnAction(e -> FxUtil.showInfo(stage, "关于",
-                "ZLLCY ZIP 1.0.0\n\n" +
+                "ZLLCY ZIP v" + AppVersion.get() + "\n\n" +
                         "基于 Java 21 + JavaFX 21 的压缩 / 解压工具。\n" +
                         "创建与加密：ZIP（AES-256）、7Z（AES-256，可加密文件名）、TAR、TAR.GZ/BZ2/XZ/ZST、GZ/BZ2/XZ/ZST。\n" +
                         "解压：RAR/RAR5、ISO、CAB、ARJ、LZH、WIM、CPIO、RPM、CHM、XAR、UDF、LZMA 等。\n" +

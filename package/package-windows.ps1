@@ -314,8 +314,8 @@ if ($Installer) {
 # ---------- 构建 ----------
 
 [xml]$rootPom = Get-Content -LiteralPath (Join-Path $root 'pom.xml') -Raw -Encoding UTF8
-$version = [string]$rootPom.project.version
-$finalName = [string]$rootPom.project.build.finalName
+$version = ([string]$rootPom.project.version).Trim()
+$finalName = ([string]$rootPom.project.build.finalName).Trim()
 if (-not $version -or -not $finalName) {
     Fail '无法读取 pom.xml 中的版本号或 finalName。'
 }
