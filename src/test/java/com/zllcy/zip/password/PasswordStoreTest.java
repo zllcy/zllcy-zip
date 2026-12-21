@@ -1,6 +1,6 @@
 package com.zllcy.zip.password;
 
-import com.zllcy.zip.settings.AppSettings;
+import com.zllcy.zip.settings.AppConfig;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -113,15 +113,15 @@ class PasswordStoreTest {
 
     @Test
     void settingsRoundTrip() {
-        Path file = tmp.resolve("settings.json");
-        AppSettings s = AppSettings.load(file);
+        Path file = tmp.resolve("config.json");
+        AppConfig s = AppConfig.load(file);
         assertTrue(s.isOpenFolderAfterExtract());
         s.setAutoSavePasswords(false);
         s.setOverwriteMode(com.zllcy.zip.core.OverwriteMode.RENAME);
         s.setLastDirectory("C:\\Temp");
         s.setWindowWidth(1280);
         s.save(file);
-        AppSettings loaded = AppSettings.load(file);
+        AppConfig loaded = AppConfig.load(file);
         assertFalse(loaded.isAutoSavePasswords());
         assertEquals(com.zllcy.zip.core.OverwriteMode.RENAME, loaded.getOverwriteMode());
         assertEquals("C:\\Temp", loaded.getLastDirectory());

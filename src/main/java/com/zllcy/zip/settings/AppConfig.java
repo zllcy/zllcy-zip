@@ -11,9 +11,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
-/** 应用设置，保存在 ~/.zllcy-zip/settings.json。 */
-public final class AppSettings {
+/** 应用配置，保存在 ~/.zllcy-zip/config.json。 */
+public final class AppConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    private static final String CONFIG_FILE = "config.json";
 
     private boolean openFolderAfterExtract = true;
     private boolean autoSavePasswords = true;
@@ -30,26 +31,31 @@ public final class AppSettings {
     private boolean windowMaximized = false;
 
     private static Path defaultFile() {
-        return PasswordStore.defaultConfigDir().resolve("settings.json");
+        return PasswordStore.defaultConfigDir().resolve(CONFIG_FILE);
     }
 
-    public static AppSettings load() {
+    public static AppConfig load() {
         return load(defaultFile());
     }
 
-    public static AppSettings load(Path file) {
+    public static AppConfig load(Path file) {
+        AppConfig loaded = read(file);
+        return loaded != null ? loaded : new AppConfig();
+    }
+
+    private static AppConfig read(Path file) {
         try {
             if (Files.isRegularFile(file)) {
                 byte[] bytes = Files.readAllBytes(file);
-                AppSettings s = GSON.fromJson(new String(bytes, StandardCharsets.UTF_8), AppSettings.class);
+                AppConfig s = GSON.fromJson(new String(bytes, StandardCharsets.UTF_8), AppConfig.class);
                 if (s != null) return s.sanitize();
             }
         } catch (Exception ignored) {
         }
-        return new AppSettings();
+        return null;
     }
 
-    private AppSettings sanitize() {
+    private AppConfig sanitize() {
         if (windowWidth < 820) windowWidth = 1160;
         if (windowHeight < 520) windowHeight = 740;
         if (lastDirectory == null) lastDirectory = "";

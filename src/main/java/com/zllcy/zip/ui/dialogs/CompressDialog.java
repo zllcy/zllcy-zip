@@ -4,7 +4,7 @@ import com.zllcy.zip.core.ArchiveFormat;
 import com.zllcy.zip.core.ArchiveService;
 import com.zllcy.zip.core.CompressionLevel;
 import com.zllcy.zip.core.CompressionOptions;
-import com.zllcy.zip.settings.AppSettings;
+import com.zllcy.zip.settings.AppConfig;
 import com.zllcy.zip.ui.FxUtil;
 import com.zllcy.zip.ui.Icons;
 import javafx.application.Platform;
@@ -48,7 +48,7 @@ public final class CompressDialog {
     private CompressDialog() {
     }
 
-    public static Optional<Result> show(Window owner, List<Path> sources, AppSettings settings) {
+    public static Optional<Result> show(Window owner, List<Path> sources, AppConfig settings) {
         return FxUtil.callAndWait(() -> {
             boolean singleRegular = sources.size() == 1 && Files.isRegularFile(sources.get(0));
             List<ArchiveFormat> formats = ArchiveFormat.creatableFormats(singleRegular);

@@ -93,7 +93,7 @@ ZLLCY ZIP 是一款基于 JavaFX 21 与 JDK 21 的 Windows 桌面压缩 / 解压
 
 ### 设置
 
-保存在 `~/.zllcy-zip/settings.json`，包括：解压后打开目标文件夹、自动尝试密码库中的密码、验证成功后自动保存密码、显示隐藏文件、删除前确认、保留文件时间戳，以及记住上次目录 / 解压目录 / 压缩格式与窗口大小、最大化状态。
+保存在 `~/.zllcy-zip/config.json`，包括：解压后打开目标文件夹、自动尝试密码库中的密码、验证成功后自动保存密码、显示隐藏文件、删除前确认、保留文件时间戳，以及记住上次目录 / 解压目录 / 压缩格式与窗口大小、最大化状态。
 
 ## 支持格式
 
@@ -197,7 +197,7 @@ powershell -ExecutionPolicy Bypass -File package\package-windows.ps1 -Installer
 
 | 文件 | 说明 |
 | --- | --- |
-| `settings.json` | 应用设置 |
+| `config.json` | 应用配置 |
 | `vault.dat` | 常用解压密码库（DPAPI 加密） |
 | `vault.key` | 仅非 Windows / DPAPI 不可用时的回退密钥 |
 | `associations.properties` | 关联前的默认程序备份（用于取消关联时恢复） |

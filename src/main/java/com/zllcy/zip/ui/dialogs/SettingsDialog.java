@@ -2,7 +2,7 @@ package com.zllcy.zip.ui.dialogs;
 
 import com.zllcy.zip.core.OverwriteMode;
 import com.zllcy.zip.password.PasswordStore;
-import com.zllcy.zip.settings.AppSettings;
+import com.zllcy.zip.settings.AppConfig;
 import com.zllcy.zip.ui.FileAssociations;
 import com.zllcy.zip.ui.FxUtil;
 import com.zllcy.zip.ui.Icons;
@@ -30,7 +30,7 @@ public final class SettingsDialog {
     private SettingsDialog() {
     }
 
-    public static boolean show(Window owner, AppSettings settings, Path configDir, PasswordStore store) {
+    public static boolean show(Window owner, AppConfig settings, Path configDir, PasswordStore store) {
         return FxUtil.callAndWait(() -> {
             Dialog<Boolean> dialog = new Dialog<>();
             FxUtil.fixOwner(dialog, owner);

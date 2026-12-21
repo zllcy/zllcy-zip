@@ -16,7 +16,7 @@ import com.zllcy.zip.core.OverwriteMode;
 import com.zllcy.zip.core.PathUtil;
 import com.zllcy.zip.core.TestResult;
 import com.zllcy.zip.password.PasswordStore;
-import com.zllcy.zip.settings.AppSettings;
+import com.zllcy.zip.settings.AppConfig;
 import com.zllcy.zip.ui.dialogs.CompressDialog;
 import com.zllcy.zip.ui.dialogs.ConflictDialog;
 import com.zllcy.zip.ui.dialogs.ExtractDialog;
@@ -117,7 +117,7 @@ public final class MainWindow {
     private static final DecimalFormat PERCENT_FORMAT = new DecimalFormat("0.0");
 
     private final Stage stage;
-    private final AppSettings settings;
+    private final AppConfig settings;
     private final PasswordStore passwordStore;
 
     private final StackPane rootStack = new StackPane();
@@ -167,7 +167,7 @@ public final class MainWindow {
     private PauseTransition shellProgressWatch;
     private boolean shellProgressBypassCloseRequest;
 
-    public MainWindow(Stage stage, AppSettings settings, PasswordStore passwordStore) {
+    public MainWindow(Stage stage, AppConfig settings, PasswordStore passwordStore) {
         this.stage = stage;
         this.settings = settings;
         this.passwordStore = passwordStore;

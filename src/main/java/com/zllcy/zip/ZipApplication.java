@@ -1,7 +1,7 @@
 package com.zllcy.zip;
 
 import com.zllcy.zip.password.PasswordStore;
-import com.zllcy.zip.settings.AppSettings;
+import com.zllcy.zip.settings.AppConfig;
 import com.zllcy.zip.ui.FxUtil;
 import com.zllcy.zip.ui.MainWindow;
 import javafx.animation.PauseTransition;
@@ -28,7 +28,7 @@ import java.util.List;
 /** JavaFX 应用入口。 */
 public final class ZipApplication extends Application {
     private MainWindow main;
-    private AppSettings settings;
+    private AppConfig settings;
     private PasswordStore passwordStore;
 
     @Override
@@ -54,7 +54,7 @@ public final class ZipApplication extends Application {
         boolean quickMode = action != null;
         if (quickMode) Platform.setImplicitExit(false);
 
-        settings = AppSettings.load();
+        settings = AppConfig.load();
         passwordStore = new PasswordStore();
         passwordStore.load();
 

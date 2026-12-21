@@ -4,7 +4,7 @@ import com.zllcy.zip.core.ArchiveFormat;
 import com.zllcy.zip.core.ArchiveListing;
 import com.zllcy.zip.core.OverwriteMode;
 import com.zllcy.zip.core.PathUtil;
-import com.zllcy.zip.settings.AppSettings;
+import com.zllcy.zip.settings.AppConfig;
 import com.zllcy.zip.ui.FxUtil;
 import com.zllcy.zip.ui.Icons;
 import javafx.collections.FXCollections;
@@ -48,7 +48,7 @@ public final class ExtractDialog {
     /**
      * @param passwordHint 已知道的密码（会话缓存/浏览时使用），可为 null
      */
-    public static Optional<Result> show(Window owner, ArchiveListing listing, AppSettings settings, char[] passwordHint) {
+    public static Optional<Result> show(Window owner, ArchiveListing listing, AppConfig settings, char[] passwordHint) {
         return FxUtil.callAndWait(() -> {
             Path archive = listing.archive();
             String base = ArchiveFormat.baseName(archive);

@@ -6,7 +6,7 @@ import com.zllcy.zip.core.ArchiveService;
 import com.zllcy.zip.core.OperationCancelledException;
 import com.zllcy.zip.password.PasswordEntry;
 import com.zllcy.zip.password.PasswordStore;
-import com.zllcy.zip.settings.AppSettings;
+import com.zllcy.zip.settings.AppConfig;
 import com.zllcy.zip.ui.dialogs.PasswordPromptDialog;
 import javafx.stage.Window;
 
@@ -35,7 +35,7 @@ public final class PasswordFlow {
      * 打开压缩包并列出内容；如果文件头已加密（无法无密码列出），自动走密码解析流程。
      * 返回的 password 仅在使用了密码打开时非空。
      */
-    public static OpenedArchive openArchive(Window owner, Path archive, char[] hint, AppSettings settings,
+    public static OpenedArchive openArchive(Window owner, Path archive, char[] hint, AppConfig settings,
                                             PasswordStore store, Consumer<String> notifier) throws ArchiveException {
         try {
             ArchiveListing listing = ArchiveService.list(archive);
@@ -114,7 +114,7 @@ public final class PasswordFlow {
      * @param excluded      已尝试过且已确认不可用（或导致解压失败）的密码集合，可为 null
      * @param initialError  首次弹窗时显示的错误信息，可为 null
      */
-    public static char[] ensureDataPassword(Window owner, ArchiveListing listing, char[] hint, AppSettings settings,
+    public static char[] ensureDataPassword(Window owner, ArchiveListing listing, char[] hint, AppConfig settings,
                                             PasswordStore store, boolean allowAutoSave, Set<String> excluded,
                                             String initialError, Consumer<String> notifier) throws ArchiveException {
         boolean needsPassword = listing.hasEncryptedEntries() || listing.openedWithPassword();
@@ -176,7 +176,7 @@ public final class PasswordFlow {
         }
     }
 
-    private static void recordUsage(String password, String archiveFileName, AppSettings settings, PasswordStore store,
+    private static void recordUsage(String password, String archiveFileName, AppConfig settings, PasswordStore store,
                                     boolean allowAutoSave, Consumer<String> notifier) {
         PasswordEntry existing = store.findByPassword(password);
         if (existing != null) {
