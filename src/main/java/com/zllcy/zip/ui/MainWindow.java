@@ -144,6 +144,9 @@ public final class MainWindow {
     private Button deleteBtn;
     private Button refreshBtn;
     private TableColumn<FileItem, Long> packedCol;
+    private VBox fileView;
+    private ScrollPane guidePage;
+    private boolean guideVisible = true;
 
     private final Map<Path, Button> sidebarButtons = new LinkedHashMap<>();
     private final ContextMenu contextMenu = new ContextMenu();
@@ -453,6 +456,8 @@ public final class MainWindow {
 
         Menu help = new Menu("帮助(H)");
         help.setMnemonicParsing(true);
+        MenuItem guide = new MenuItem("使用指南");
+        guide.setOnAction(e -> showGuide());
         MenuItem shortcuts = new MenuItem("键盘快捷键");
         shortcuts.setOnAction(e -> FxUtil.showInfo(stage, "键盘快捷键",
                 "F5 / Ctrl+R：刷新\n" +
@@ -468,11 +473,10 @@ public final class MainWindow {
         MenuItem about = new MenuItem("关于");
         about.setOnAction(e -> FxUtil.showInfo(stage, "关于",
                 "ZLLCY ZIP v" + AppVersion.get() + "\n\n" +
-                        "基于 Java 21 + JavaFX 21 的压缩 / 解压工具。\n" +
-                        "创建与加密：ZIP（AES-256）、7Z（AES-256，可加密文件名）、TAR、TAR.GZ/BZ2/XZ/ZST、GZ/BZ2/XZ/ZST。\n" +
-                        "解压：RAR/RAR5、ISO、CAB、ARJ、LZH、WIM、CPIO、RPM、CHM、XAR、UDF、LZMA 等。\n" +
-                        "常用解压密码库：自动尝试最近使用的密码，验证成功后自动记忆；Windows 下使用 DPAPI 加密保存。"));
-        help.getItems().addAll(shortcuts, about);
+                        "一款简洁易用的桌面压缩 / 解压工具。\n" +
+                        "支持常见压缩格式的压缩、解压与浏览，支持加密压缩与常用解压密码库。\n" +
+                        "让文件打包与解压更轻松。"));
+        help.getItems().addAll(guide, shortcuts, about);
 
         bar.getMenus().addAll(file, edit, pwd, tools, help);
         return bar;
@@ -661,12 +665,116 @@ public final class MainWindow {
         breadcrumbBar.setManaged(false);
 
         setupTable();
-        VBox card = new VBox(breadcrumbBar, table);
-        card.getStyleClass().add("content-card");
+        fileView = new VBox(breadcrumbBar, table);
         VBox.setVgrow(table, Priority.ALWAYS);
+        guidePage = buildGuidePage();
+        StackPane card = new StackPane(fileView, guidePage);
+        card.getStyleClass().add("content-card");
         StackPane wrap = new StackPane(card);
         wrap.getStyleClass().add("center-wrap");
+        updateGuideVisibility();
         return wrap;
+    }
+
+    private ScrollPane buildGuidePage() {
+        StackPane heroIcon = new StackPane(Icons.of("archive", 36, "icon-accent-strong"));
+        heroIcon.getStyleClass().add("guide-hero-icon");
+        heroIcon.setMinSize(72, 72);
+        heroIcon.setPrefSize(72, 72);
+        heroIcon.setMaxSize(72, 72);
+        Label heroTitle = new Label("欢迎使用 ZLLCY ZIP");
+        heroTitle.getStyleClass().add("guide-title");
+        Label heroSubtitle = new Label("一款简洁易用的桌面压缩 / 解压工具。打开压缩包或选择文件夹，开始管理你的文件。");
+        heroSubtitle.getStyleClass().add("guide-subtitle");
+        heroSubtitle.setWrapText(true);
+        heroSubtitle.setMaxWidth(Double.MAX_VALUE);
+        VBox heroText = new VBox(5, heroTitle, heroSubtitle);
+        HBox.setHgrow(heroText, Priority.ALWAYS);
+        HBox hero = new HBox(18, heroIcon, heroText);
+        hero.setAlignment(Pos.CENTER_LEFT);
+
+        Button openArchive = guideAction("打开压缩包", "archive", true, this::chooseAndOpenArchive);
+        Button openFolder = guideAction("打开文件夹", "folder_open", false, this::chooseAndOpenFolder);
+        Button passwords = guideAction("密码管理", "key", false, () -> PasswordManagerDialog.show(stage, passwordStore));
+        Button assoc = guideAction("文件关联", "settings", false, () -> FileAssociationDialog.show(stage));
+        HBox actions = new HBox(10, openArchive, openFolder, passwords, assoc);
+        actions.setAlignment(Pos.CENTER_LEFT);
+
+        Label section = new Label("快速上手");
+        section.getStyleClass().add("guide-section-title");
+
+        HBox row1 = new HBox(14,
+                guideCard("archive", "icon-archive", "打开与浏览",
+                        "点击“打开压缩包”，或将压缩包拖入窗口，即可浏览其中内容并解压。"),
+                guideCard("unarchive", "icon-accent", "解压文件",
+                        "选中压缩包后，可使用“解压到…”、“解压到当前文件夹”或“智能解压”。"));
+        HBox row2 = new HBox(14,
+                guideCard("compress", "icon-accent", "创建压缩包",
+                        "在文件夹中选中文件或文件夹，点击“新建压缩包”，选择格式、压缩级别与加密选项。"),
+                guideCard("key", "icon-warning", "密码与快捷操作",
+                        "加密压缩包会优先尝试常用密码库；可在设置中配置文件关联与默认冲突处理方式。"));
+        for (HBox row : List.of(row1, row2)) {
+            row.setFillHeight(true);
+            for (Node child : row.getChildren()) {
+                if (child instanceof Region region) {
+                    region.setMaxWidth(Double.MAX_VALUE);
+                    region.setMaxHeight(Double.MAX_VALUE);
+                    HBox.setHgrow(region, Priority.ALWAYS);
+                }
+            }
+        }
+
+        Label tipText = new Label("将文件或压缩包直接拖到窗口中：压缩包会直接打开，其他文件可快速创建压缩包。");
+        tipText.getStyleClass().add("guide-tip-text");
+        tipText.setWrapText(true);
+        tipText.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(tipText, Priority.ALWAYS);
+        HBox tip = new HBox(10, Icons.of("info", 17, "icon-accent"), tipText);
+        tip.getStyleClass().add("guide-tip");
+        tip.setAlignment(Pos.CENTER_LEFT);
+
+        Label footer = new Label("从左侧选择文件夹或磁盘，或在地址栏输入路径后按回车。");
+        footer.getStyleClass().add("guide-footer");
+
+        VBox content = new VBox(20, hero, actions, section, row1, row2, tip, footer);
+        content.getStyleClass().add("guide-content");
+        content.setPadding(new Insets(34, 38, 30, 38));
+        content.setMaxWidth(900);
+
+        StackPane holder = new StackPane(content);
+        holder.setAlignment(Pos.TOP_CENTER);
+        holder.getStyleClass().add("guide-holder");
+        ScrollPane scroll = new ScrollPane(holder);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.getStyleClass().add("guide-scroll");
+        scroll.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        return scroll;
+    }
+
+    private Button guideAction(String text, String icon, boolean primary, Runnable action) {
+        Button b = new Button(text, Icons.of(icon, 16, primary ? "icon-accent-strong" : "icon-accent"));
+        b.getStyleClass().add(primary ? "guide-action-primary" : "guide-action");
+        b.setFocusTraversable(false);
+        b.setOnAction(e -> action.run());
+        return b;
+    }
+
+    private VBox guideCard(String icon, String iconClass, String title, String desc) {
+        StackPane iconWrap = new StackPane(Icons.of(icon, 19, iconClass));
+        iconWrap.getStyleClass().add("guide-card-icon");
+        iconWrap.setMinSize(38, 38);
+        iconWrap.setPrefSize(38, 38);
+        iconWrap.setMaxSize(38, 38);
+        Label titleLabel = new Label(title);
+        titleLabel.getStyleClass().add("guide-card-title");
+        Label descLabel = new Label(desc);
+        descLabel.getStyleClass().add("guide-card-desc");
+        descLabel.setWrapText(true);
+        descLabel.setMaxWidth(Double.MAX_VALUE);
+        VBox card = new VBox(8, iconWrap, titleLabel, descLabel);
+        card.getStyleClass().add("guide-card");
+        return card;
     }
 
     private void setupTable() {
@@ -833,19 +941,39 @@ public final class MainWindow {
     // ================================================================ 初始化
 
     private void initLocation() {
-        Path start = null;
-        String last = settings.getLastDirectory();
-        if (last != null && !last.isBlank()) {
-            try {
-                Path p = Path.of(last);
-                if (Files.isDirectory(p)) start = p;
-            } catch (InvalidPathException ignored) {
-            }
+        showGuide();
+    }
+
+    private void showGuide() {
+        guideVisible = true;
+        mode = Mode.FS;
+        currentDir = null;
+        archivePath = null;
+        listing = null;
+        archiveTree = null;
+        if (archivePassword != null) {
+            PasswordFlow.clear(archivePassword);
+            archivePassword = null;
         }
-        if (start == null) start = Path.of(System.getProperty("user.home", "."));
+        innerPath = "";
+        currentUnfiltered = List.of();
+        displayed.clear();
+        resetSearchQuietly();
         backStack.clear();
         forwardStack.clear();
-        navigateFs(start, false);
+        updateAllUi();
+        if (guidePage != null) guidePage.setVvalue(0);
+    }
+
+    private void updateGuideVisibility() {
+        if (guidePage != null) {
+            guidePage.setVisible(guideVisible);
+            guidePage.setManaged(guideVisible);
+        }
+        if (fileView != null) {
+            fileView.setVisible(!guideVisible);
+            fileView.setManaged(!guideVisible);
+        }
     }
 
     /** 应用启动时由 ZipApplication 调用，处理命令行传入的路径。 */
@@ -1053,6 +1181,7 @@ public final class MainWindow {
     }
 
     private Location currentLocation() {
+        if (guideVisible) return null;
         if (mode == Mode.FS) return new Location(Mode.FS, currentDir, null, "");
         return new Location(Mode.ARCHIVE, null, archivePath, innerPath);
     }
@@ -1063,7 +1192,7 @@ public final class MainWindow {
             toast("路径不存在或不是文件夹：" + abs);
             return;
         }
-        if (addHistory) {
+        if (addHistory && !guideVisible) {
             Location cur = currentLocation();
             Location target = new Location(Mode.FS, abs, null, "");
             if (cur != null && !cur.equals(target)) {
@@ -1071,6 +1200,7 @@ public final class MainWindow {
                 forwardStack.clear();
             }
         }
+        guideVisible = false;
         mode = Mode.FS;
         currentDir = abs;
         archivePath = null;
@@ -1140,6 +1270,7 @@ public final class MainWindow {
     }
 
     private void refreshCurrent() {
+        if (guideVisible) return;
         if (mode == Mode.FS) {
             refreshFsView();
             toast("已刷新");
@@ -1162,7 +1293,7 @@ public final class MainWindow {
         ArchiveListing newListing = oa.listing();
         Path arch = newListing.archive();
         String normalizedInner = normalizeInner(innerTarget);
-        if (addHistory) {
+        if (addHistory && !guideVisible) {
             Location cur = currentLocation();
             Location target = new Location(Mode.ARCHIVE, null, arch, normalizedInner);
             if (cur != null && !cur.equals(target)) {
@@ -1170,6 +1301,7 @@ public final class MainWindow {
                 forwardStack.clear();
             }
         }
+        guideVisible = false;
         mode = Mode.ARCHIVE;
         currentDir = null;
         archivePath = arch;
@@ -1201,7 +1333,7 @@ public final class MainWindow {
         if (addHistory) {
             Location cur = currentLocation();
             Location target = new Location(Mode.ARCHIVE, null, archivePath, norm);
-            if (!cur.equals(target)) {
+            if (cur != null && !cur.equals(target)) {
                 backStack.push(cur);
                 forwardStack.clear();
             }
@@ -1244,6 +1376,7 @@ public final class MainWindow {
     }
 
     private void goUp() {
+        if (guideVisible) return;
         if (mode == Mode.FS) {
             Path parent = currentDir == null ? null : currentDir.getParent();
             if (parent != null) navigateFs(parent, true);
@@ -1341,17 +1474,21 @@ public final class MainWindow {
     // ================================================================ 视图更新
 
     private void updateAllUi() {
+        updateGuideVisibility();
         updateAddress();
         updateNavButtons();
         updateActions();
         updateStatus();
         updateSidebarActive();
         updatePlaceholder();
+        if (searchField != null) searchField.setDisable(guideVisible);
         if (packedCol != null) packedCol.setVisible(mode == Mode.ARCHIVE);
     }
 
     private void updateAddress() {
-        if (mode == Mode.FS) {
+        if (guideVisible) {
+            addressField.clear();
+        } else if (mode == Mode.FS) {
             addressField.setText(currentDir == null ? "" : currentDir.toString());
         } else if (archivePath != null) {
             String text = archivePath.toString();
@@ -1364,6 +1501,12 @@ public final class MainWindow {
 
     private void updateNavButtons() {
         if (backBtn == null) return;
+        if (guideVisible) {
+            backBtn.setDisable(true);
+            forwardBtn.setDisable(true);
+            upBtn.setDisable(true);
+            return;
+        }
         backBtn.setDisable(backStack.isEmpty());
         forwardBtn.setDisable(forwardStack.isEmpty());
         boolean atRoot;
@@ -1377,6 +1520,18 @@ public final class MainWindow {
 
     private void updateActions() {
         if (compressBtn == null) return;
+        if (guideVisible) {
+            compressBtn.setDisable(true);
+            extractToBtn.setDisable(true);
+            extractHereBtn.setDisable(true);
+            extractSmartBtn.setDisable(true);
+            testBtn.setDisable(true);
+            newFolderBtn.setDisable(true);
+            deleteBtn.setDisable(true);
+            if (refreshBtn != null) refreshBtn.setDisable(true);
+            return;
+        }
+        if (refreshBtn != null) refreshBtn.setDisable(false);
         List<FileItem> sel = selectedItems();
         boolean fs = mode == Mode.FS;
         boolean single = sel.size() == 1;
@@ -1414,6 +1569,11 @@ public final class MainWindow {
 
     private void updateStatus() {
         if (statusLeft == null) return;
+        if (guideVisible) {
+            statusLeft.setText("欢迎使用 ZLLCY ZIP");
+            statusRight.setText("从左侧选择文件夹，或拖入压缩包开始");
+            return;
+        }
         int shown = displayed.size();
         int total = currentUnfiltered.size();
         List<FileItem> sel = selectedItems();
@@ -1553,11 +1713,26 @@ public final class MainWindow {
         }
     }
 
+    private Path initialDialogDirectory() {
+        if (mode == Mode.FS && currentDir != null && Files.isDirectory(currentDir)) return currentDir;
+        if (mode == Mode.ARCHIVE && archivePath != null && archivePath.getParent() != null
+                && Files.isDirectory(archivePath.getParent())) return archivePath.getParent();
+        String last = settings.getLastDirectory();
+        if (last != null && !last.isBlank()) {
+            try {
+                Path p = Path.of(last);
+                if (Files.isDirectory(p)) return p;
+            } catch (InvalidPathException ignored) {
+            }
+        }
+        return null;
+    }
+
     private void chooseAndOpenArchive() {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("打开压缩包");
-        Path base = mode == Mode.FS ? currentDir : archivePath == null ? null : archivePath.getParent();
-        if (base != null && Files.isDirectory(base)) chooser.setInitialDirectory(base.toFile());
+        Path base = initialDialogDirectory();
+        if (base != null) chooser.setInitialDirectory(base.toFile());
         List<String> patterns = new ArrayList<>();
         for (ArchiveFormat f : ArchiveFormat.values()) {
             for (String ext : f.extensions()) patterns.add("*." + ext);
@@ -1571,8 +1746,8 @@ public final class MainWindow {
     private void chooseAndOpenFolder() {
         DirectoryChooser chooser = new DirectoryChooser();
         chooser.setTitle("打开文件夹");
-        Path base = mode == Mode.FS ? currentDir : archivePath == null ? null : archivePath.getParent();
-        if (base != null && Files.isDirectory(base)) chooser.setInitialDirectory(base.toFile());
+        Path base = initialDialogDirectory();
+        if (base != null) chooser.setInitialDirectory(base.toFile());
         File chosen = chooser.showDialog(stage);
         if (chosen != null) navigateFs(chosen.toPath(), true);
     }

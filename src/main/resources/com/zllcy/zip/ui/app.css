@@ -374,6 +374,138 @@
     -fx-graphic-text-gap: 4;
 }
 
+/* ---------------- 使用指南 ---------------- */
+.guide-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.guide-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.guide-scroll > .corner {
+    -fx-background-color: transparent;
+}
+
+.guide-holder,
+.guide-content {
+    -fx-background-color: transparent;
+}
+
+.guide-hero-icon {
+    -fx-background-color: linear-gradient(to bottom right, #4f8ef7, #1c46c9);
+    -fx-background-radius: 20;
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.28), 16, 0.1, 0, 5);
+}
+
+.guide-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.guide-subtitle {
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #64748b;
+}
+
+.guide-action,
+.guide-action-primary {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-padding: 9 16 9 14;
+    -fx-font-size: 13px;
+    -fx-graphic-text-gap: 7;
+    -fx-cursor: hand;
+}
+
+.guide-action {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #dbe3ee;
+    -fx-border-width: 1;
+    -fx-text-fill: #334155;
+}
+
+.guide-action:hover {
+    -fx-background-color: #f4f7fb;
+    -fx-border-color: #cbd7e8;
+}
+
+.guide-action:pressed {
+    -fx-background-color: #e8eef6;
+}
+
+.guide-action-primary {
+    -fx-background-color: linear-gradient(to right, #3b82f6, #2563eb);
+    -fx-border-color: transparent;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.28), 10, 0.1, 0, 3);
+}
+
+.guide-action-primary:hover {
+    -fx-background-color: linear-gradient(to right, #2f76f0, #1d4ed8);
+}
+
+.guide-action-primary:pressed {
+    -fx-background-color: linear-gradient(to right, #2563eb, #1e40af);
+}
+
+.guide-section-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e293b;
+}
+
+.guide-card {
+    -fx-background-color: #f8fafd;
+    -fx-background-radius: 13;
+    -fx-border-color: #e8eef6;
+    -fx-border-radius: 13;
+    -fx-border-width: 1;
+    -fx-padding: 16 17 16 17;
+}
+
+.guide-card-icon {
+    -fx-background-color: #eaf1ff;
+    -fx-background-radius: 11;
+}
+
+.guide-card-title {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e293b;
+}
+
+.guide-card-desc {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #64748b;
+}
+
+.guide-tip {
+    -fx-background-color: #eff6ff;
+    -fx-background-radius: 11;
+    -fx-border-color: #dbeafe;
+    -fx-border-radius: 11;
+    -fx-border-width: 1;
+    -fx-padding: 12 15 12 13;
+}
+
+.guide-tip-text {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #3b5b8c;
+}
+
+.guide-footer {
+    -fx-font-size: 12px;
+    -fx-text-fill: #94a3b8;
+}
+
 /* ---------------- 文件列表 ---------------- */
 .file-table {
     -fx-background-color: transparent;
