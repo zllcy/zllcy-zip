@@ -167,7 +167,7 @@ powershell -ExecutionPolicy Bypass -File package\package-windows.ps1 -Installer
 
 说明：
 
-- 界面显示的版本号（如“关于”中的 `v1.0.0`）由 `AppVersion` 统一从 `pom.xml` 的版本号读取，打包脚本也读取同一版本号；`finalName` 用于应用 jar 名，`main-class` 为 `com.zllcy.zip.Launcher`；
+- 界面显示的版本号由 `AppVersion` 统一从 `pom.xml` 的版本号读取，打包脚本也读取同一版本号；`finalName` 用于应用 jar 名，`main-class` 为 `com.zllcy.zip.Launcher`；
 - exe 图标由 `src\main\resources\com\zllcy\zip\images\app-icon-*.png` 合成多尺寸 `.ico`，与界面 / 窗口图标保持一致；
 - 精简运行时包含 `java.se`、`jdk.unsupported`（JNA / SevenZipJBinding 所需）、`jdk.charsets`（GB18030 中文文件名编码）、`jdk.localedata` 等模块；
 - 便携版与安装版均使用 `%USERPROFILE%\.zllcy-zip` 保存设置与密码库，替换程序不会丢失已有配置；
