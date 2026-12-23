@@ -6,6 +6,7 @@ import com.zllcy.zip.settings.AppConfig;
 import com.zllcy.zip.ui.FileAssociations;
 import com.zllcy.zip.ui.FxUtil;
 import com.zllcy.zip.ui.Icons;
+import com.zllcy.zip.ui.ThemePreference;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -57,6 +58,14 @@ public final class SettingsDialog {
             autoTry.setSelected(settings.isAutoTryPasswords());
             CheckBox autoSave = new CheckBox("验证成功的密码自动保存到常用密码库（以压缩包名作为标签）");
             autoSave.setSelected(settings.isAutoSavePasswords());
+
+            Label themeLabel = new Label("主题：");
+            themeLabel.getStyleClass().add("field-label");
+            ComboBox<ThemePreference> themeBox = new ComboBox<>(FXCollections.observableArrayList(ThemePreference.values()));
+            themeBox.setValue(ThemePreference.fromId(settings.getTheme()));
+            themeBox.setPrefWidth(170);
+            HBox themeRow = new HBox(10, themeLabel, themeBox);
+            themeRow.setAlignment(Pos.CENTER_LEFT);
 
             Label conflictLabel = new Label("同名文件 / 文件夹冲突时：");
             conflictLabel.getStyleClass().add("field-label");
@@ -137,7 +146,7 @@ public final class SettingsDialog {
                 refreshAssoc.run();
             });
 
-            content.getChildren().addAll(title, sub, section1, conflictRow, conflictHint,
+            content.getChildren().addAll(title, sub, section1, themeRow, conflictRow, conflictHint,
                     openAfter, preserve, hidden, confirmDelete,
                     section2, autoTry, autoSave, hint, configLabel, new HBox(8, openConfig, manager),
                     section3, assocHint, assocBtn);
@@ -155,6 +164,7 @@ public final class SettingsDialog {
                 settings.setShowHiddenFiles(hidden.isSelected());
                 settings.setConfirmBeforeDelete(confirmDelete.isSelected());
                 settings.setOverwriteMode(conflictBox.getValue());
+                settings.setTheme(themeBox.getValue() == null ? "light" : themeBox.getValue().id());
                 settings.save();
                 return Boolean.TRUE;
             });

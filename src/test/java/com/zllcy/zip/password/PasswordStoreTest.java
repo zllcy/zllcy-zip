@@ -118,12 +118,14 @@ class PasswordStoreTest {
         assertTrue(s.isOpenFolderAfterExtract());
         s.setAutoSavePasswords(false);
         s.setOverwriteMode(com.zllcy.zip.core.OverwriteMode.RENAME);
+        s.setTheme("system");
         s.setLastDirectory("C:\\Temp");
         s.setWindowWidth(1280);
         s.save(file);
         AppConfig loaded = AppConfig.load(file);
         assertFalse(loaded.isAutoSavePasswords());
         assertEquals(com.zllcy.zip.core.OverwriteMode.RENAME, loaded.getOverwriteMode());
+        assertEquals("system", loaded.getTheme());
         assertEquals("C:\\Temp", loaded.getLastDirectory());
         assertEquals(1280, loaded.getWindowWidth());
     }

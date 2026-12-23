@@ -21,7 +21,6 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.io.InputStream;
-import java.net.URL;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -29,26 +28,25 @@ import java.util.function.Supplier;
 
 /** JavaFX 线程与对话框辅助方法。 */
 public final class FxUtil {
-    private static final String CSS_URL;
-
-    static {
-        URL url = FxUtil.class.getResource("/com/zllcy/zip/ui/app.css");
-        CSS_URL = url == null ? "" : url.toExternalForm();
-    }
+    private static volatile Theme currentTheme = Theme.LIGHT;
 
     private FxUtil() {
     }
 
+    public static void setTheme(Theme theme) {
+        currentTheme = theme == null ? Theme.LIGHT : theme;
+    }
+
+    public static Theme currentTheme() {
+        return currentTheme;
+    }
+
     public static String css() {
-        return CSS_URL;
+        return Theme.appCssUrl();
     }
 
     public static void style(Dialog<?> dialog) {
-        DialogPane pane = dialog.getDialogPane();
-        if (!CSS_URL.isEmpty() && !pane.getStylesheets().contains(CSS_URL)) {
-            pane.getStylesheets().add(CSS_URL);
-        }
-        if (!pane.getStyleClass().contains("app-dialog")) pane.getStyleClass().add("app-dialog");
+        Theme.apply(dialog.getDialogPane(), currentTheme);
         applyAppIcons(dialog);
     }
 

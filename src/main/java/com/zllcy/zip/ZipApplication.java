@@ -66,8 +66,7 @@ public final class ZipApplication extends Application {
         double startW = Math.min(Math.max(900, settings.getWindowWidth()), maxW);
         double startH = Math.min(Math.max(580, settings.getWindowHeight()), maxH);
         Scene scene = new Scene(main.getRoot(), startW, startH);
-        String css = FxUtil.css();
-        if (!css.isEmpty()) scene.getStylesheets().add(css);
+        main.initializeScene(scene);
         main.installShortcuts(scene);
 
         stage.setScene(scene);

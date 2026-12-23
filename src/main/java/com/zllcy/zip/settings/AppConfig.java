@@ -23,6 +23,7 @@ public final class AppConfig {
     private boolean confirmBeforeDelete = true;
     private boolean preserveTimestamps = true;
     private String overwriteMode = OverwriteMode.ASK.name();
+    private String theme = "light";
     private String lastDirectory = "";
     private String lastExtractDirectory = "";
     private String lastCompressFormat = "ZIP";
@@ -144,6 +145,15 @@ public final class AppConfig {
 
     public void setOverwriteMode(OverwriteMode mode) {
         this.overwriteMode = (mode == null ? OverwriteMode.ASK : mode).name();
+    }
+
+    /** 界面主题：light / dark / system。 */
+    public String getTheme() {
+        return theme == null || theme.isBlank() ? "light" : theme;
+    }
+
+    public void setTheme(String theme) {
+        this.theme = theme == null || theme.isBlank() ? "light" : theme;
     }
 
     public String getLastDirectory() {

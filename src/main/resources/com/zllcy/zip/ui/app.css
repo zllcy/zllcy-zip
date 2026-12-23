@@ -1,13 +1,13 @@
-/* ZLLCY ZIP —— 现代浅色主题 */
+/* ZLLCY ZIP —— 布局与控件样式；配色由 light.css / dark.css 提供 */
 
 .root {
     -fx-font-family: "Microsoft YaHei UI", "Segoe UI", "PingFang SC", sans-serif;
     -fx-font-size: 13px;
-    -fx-background-color: #f2f5fb;
+    -fx-background-color: -zz-bg;
 }
 
 .app-root {
-    -fx-background-color: linear-gradient(to bottom right, #f5f8fd 0%, #edf1f9 100%);
+    -fx-background-color: linear-gradient(to bottom right, -zz-bg-start 0%, -zz-bg-end 100%);
 }
 
 .app-stack {
@@ -16,26 +16,26 @@
 
 /* ---------------- 图标颜色 ---------------- */
 .icon {
-    -fx-fill: #64748b;
+    -fx-fill: -zz-text-3;
 }
 
-.icon-folder { -fx-fill: #f59e0b; }
-.icon-archive { -fx-fill: #7c3aed; }
-.icon-file { -fx-fill: #94a3b8; }
-.icon-accent { -fx-fill: #2563eb; }
+.icon-folder { -fx-fill: -zz-folder; }
+.icon-archive { -fx-fill: -zz-archive; }
+.icon-file { -fx-fill: -zz-text-muted; }
+.icon-accent { -fx-fill: -zz-accent; }
 .icon-accent-strong { -fx-fill: #ffffff; }
-.icon-danger { -fx-fill: #ef4444; }
-.icon-lock { -fx-fill: #d97706; }
-.icon-warning { -fx-fill: #d97706; }
-.icon-image { -fx-fill: #0ea5e9; }
-.icon-movie { -fx-fill: #ef4444; }
-.icon-music { -fx-fill: #7c3aed; }
-.icon-muted { -fx-fill: #64748b; }
+.icon-danger { -fx-fill: -zz-danger; }
+.icon-lock { -fx-fill: -zz-warning; }
+.icon-warning { -fx-fill: -zz-warning; }
+.icon-image { -fx-fill: -zz-image; }
+.icon-movie { -fx-fill: -zz-danger; }
+.icon-music { -fx-fill: -zz-archive; }
+.icon-muted { -fx-fill: -zz-text-3; }
 
 /* ---------------- 顶部（品牌 / 菜单 / 工具栏 / 导航） ---------------- */
 .app-header {
-    -fx-background-color: #ffffff;
-    -fx-border-color: transparent transparent #e7ecf4 transparent;
+    -fx-background-color: -zz-surface;
+    -fx-border-color: transparent transparent -zz-border-soft transparent;
     -fx-border-width: 0 0 1 0;
     -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 14, 0, 0, 2);
 }
@@ -54,20 +54,20 @@
 }
 
 .main-menu .menu .label {
-    -fx-text-fill: #475569;
+    -fx-text-fill: -zz-text-2;
     -fx-font-size: 12.5px;
 }
 
 .main-menu .menu:hover {
-    -fx-background-color: #f1f5f9;
+    -fx-background-color: -zz-hover;
 }
 
 .main-menu .menu:showing {
-    -fx-background-color: #eaf1ff;
+    -fx-background-color: -zz-accent-soft;
 }
 
 .main-menu .menu:showing .label {
-    -fx-text-fill: #1d4ed8;
+    -fx-text-fill: -zz-accent-hover;
 }
 
 /* 工具栏 */
@@ -84,38 +84,42 @@
     -fx-border-color: transparent;
     -fx-border-radius: 9;
     -fx-padding: 7 12 7 12;
-    -fx-text-fill: #334155;
+    -fx-text-fill: -zz-text-2;
     -fx-font-size: 13px;
     -fx-graphic-text-gap: 7;
     -fx-cursor: hand;
 }
 
 .tool-button:hover {
-    -fx-background-color: #f1f5f9;
+    -fx-background-color: -zz-hover;
 }
 
 .tool-button:pressed {
-    -fx-background-color: #e5ebf4;
+    -fx-background-color: -zz-pressed;
 }
 
 .tool-button:disabled {
     -fx-opacity: 0.38;
 }
 
+.theme-tool {
+    -fx-padding: 7 9 7 9;
+}
+
 .primary-tool {
-    -fx-background-color: linear-gradient(to right, #3b82f6, #2563eb);
+    -fx-background-color: linear-gradient(to right, -zz-accent-grad-start, -zz-accent);
     -fx-text-fill: #ffffff;
     -fx-font-weight: bold;
     -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.30), 10, 0.1, 0, 3);
 }
 
 .primary-tool:hover {
-    -fx-background-color: linear-gradient(to right, #2f76f0, #1d4ed8);
+    -fx-background-color: linear-gradient(to right, -zz-accent-grad-hover-start, -zz-accent-hover);
     -fx-effect: dropshadow(gaussian, rgba(29, 78, 216, 0.36), 12, 0.1, 0, 4);
 }
 
 .primary-tool:pressed {
-    -fx-background-color: linear-gradient(to right, #2563eb, #1e40af);
+    -fx-background-color: linear-gradient(to right, -zz-accent, -zz-accent-strong);
 }
 
 .primary-tool:disabled {
@@ -132,32 +136,32 @@
 }
 
 .tool-bar .separator:vertical .line {
-    -fx-border-color: transparent #e8edf5 transparent transparent;
+    -fx-border-color: transparent -zz-border-soft transparent transparent;
     -fx-border-width: 0 1 0 0;
 }
 
 /* ---------------- 输入控件（全局） ---------------- */
 .text-field, .password-field {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-surface;
     -fx-background-radius: 9;
-    -fx-border-color: #dbe3ee;
+    -fx-border-color: -zz-border-strong;
     -fx-border-radius: 9;
     -fx-border-width: 1;
     -fx-padding: 8 10 8 10;
     -fx-font-size: 13px;
-    -fx-text-fill: #1e293b;
-    -fx-prompt-text-fill: #9aa8bd;
-    -fx-highlight-fill: #bfdbfe;
-    -fx-highlight-text-fill: #1e3a8a;
+    -fx-text-fill: -zz-text;
+    -fx-prompt-text-fill: -zz-text-placeholder;
+    -fx-highlight-fill: -zz-selection;
+    -fx-highlight-text-fill: -zz-selection-text;
 }
 
 .text-field:focused, .password-field:focused {
-    -fx-border-color: #60a5fa;
+    -fx-border-color: -zz-focus-border;
     -fx-effect: dropshadow(gaussian, rgba(59, 130, 246, 0.22), 8, 0, 0, 0);
 }
 
 .text-field:disabled, .password-field:disabled {
-    -fx-background-color: #f3f6fa;
+    -fx-background-color: -zz-surface-muted;
     -fx-opacity: 0.85;
 }
 
@@ -171,9 +175,9 @@
 }
 
 .nav-button {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-surface;
     -fx-background-radius: 17;
-    -fx-border-color: #e5eaf2;
+    -fx-border-color: -zz-border;
     -fx-border-radius: 17;
     -fx-border-width: 1;
     -fx-min-width: 34;
@@ -187,12 +191,12 @@
 }
 
 .nav-button:hover {
-    -fx-background-color: #f4f8ff;
-    -fx-border-color: #cfdcf5;
+    -fx-background-color: -zz-accent-softer;
+    -fx-border-color: -zz-accent-border;
 }
 
 .nav-button:pressed {
-    -fx-background-color: #e8effc;
+    -fx-background-color: -zz-pressed;
 }
 
 .nav-button:disabled {
@@ -201,9 +205,9 @@
 }
 
 .address-box, .search-box {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-surface;
     -fx-background-radius: 18;
-    -fx-border-color: #e5eaf2;
+    -fx-border-color: -zz-border;
     -fx-border-radius: 18;
     -fx-border-width: 1;
     -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 5, 0, 0, 1);
@@ -218,7 +222,7 @@
 }
 
 .address-box:focused, .search-box:focused {
-    -fx-border-color: #7aa7f8;
+    -fx-border-color: -zz-focus-border-soft;
     -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.18), 8, 0, 0, 0);
 }
 
@@ -230,8 +234,8 @@
     -fx-border-width: 0;
     -fx-padding: 8 4 8 2;
     -fx-font-size: 13px;
-    -fx-text-fill: #1e293b;
-    -fx-prompt-text-fill: #9aa8bd;
+    -fx-text-fill: -zz-text;
+    -fx-prompt-text-fill: -zz-text-placeholder;
     -fx-effect: none;
     -fx-focus-color: transparent;
     -fx-faint-focus-color: transparent;
@@ -256,7 +260,7 @@
 }
 
 .flat-button:hover {
-    -fx-background-color: #eef2f8;
+    -fx-background-color: -zz-hover;
 }
 
 /* ---------------- 侧边栏 ---------------- */
@@ -265,10 +269,10 @@
 }
 
 .sidebar-scroll {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-surface;
     -fx-background-insets: 0;
     -fx-background-radius: 14;
-    -fx-border-color: #e6ebf3;
+    -fx-border-color: -zz-border;
     -fx-border-radius: 14;
     -fx-border-width: 1;
     -fx-padding: 0;
@@ -291,7 +295,7 @@
 }
 
 .sidebar-section {
-    -fx-text-fill: #94a3b8;
+    -fx-text-fill: -zz-text-muted;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-padding: 12 10 6 10;
@@ -302,24 +306,24 @@
     -fx-background-radius: 9;
     -fx-border-color: transparent;
     -fx-padding: 8 10 8 10;
-    -fx-text-fill: #3b4a60;
+    -fx-text-fill: -zz-text-body;
     -fx-font-size: 13px;
     -fx-graphic-text-gap: 10;
     -fx-cursor: hand;
 }
 
 .sidebar-item:hover {
-    -fx-background-color: #f3f6fb;
+    -fx-background-color: -zz-hover;
 }
 
 .sidebar-item.active {
-    -fx-background-color: #eaf1ff;
-    -fx-text-fill: #1d4ed8;
+    -fx-background-color: -zz-accent-soft;
+    -fx-text-fill: -zz-accent-hover;
     -fx-font-weight: bold;
 }
 
 .sidebar-item.active .icon {
-    -fx-fill: #2563eb;
+    -fx-fill: -zz-accent;
 }
 
 /* ---------------- 内容卡片 ---------------- */
@@ -328,9 +332,9 @@
 }
 
 .content-card {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-surface;
     -fx-background-radius: 14;
-    -fx-border-color: #e6ebf3;
+    -fx-border-color: -zz-border;
     -fx-border-radius: 14;
     -fx-border-width: 1;
     -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 12, 0, 0, 3);
@@ -339,7 +343,7 @@
 /* ---------------- 面包屑（压缩包内导航） ---------------- */
 .breadcrumb-bar {
     -fx-background-color: transparent;
-    -fx-border-color: transparent transparent #eef2f7 transparent;
+    -fx-border-color: transparent transparent -zz-border-soft transparent;
     -fx-border-width: 0 0 1 0;
     -fx-padding: 8 12 8 12;
     -fx-spacing: 2;
@@ -350,14 +354,14 @@
     -fx-background-radius: 7;
     -fx-border-color: transparent;
     -fx-padding: 4 9 4 9;
-    -fx-text-fill: #2563eb;
+    -fx-text-fill: -zz-accent;
     -fx-font-size: 12.5px;
     -fx-graphic-text-gap: 5;
     -fx-cursor: hand;
 }
 
 .crumb-button:hover {
-    -fx-background-color: #eef4ff;
+    -fx-background-color: -zz-accent-softer;
 }
 
 .crumb-sep {
@@ -365,8 +369,8 @@
 }
 
 .badge-encrypted {
-    -fx-background-color: linear-gradient(to right, #fef3c7, #fde68a);
-    -fx-text-fill: #b45309;
+    -fx-background-color: linear-gradient(to right, -zz-warning-grad-start, -zz-warning-grad-end);
+    -fx-text-fill: -zz-warning-text;
     -fx-background-radius: 11;
     -fx-padding: 3 10 3 10;
     -fx-font-size: 11.5px;
@@ -398,7 +402,7 @@
 }
 
 .guide-hero-icon {
-    -fx-background-color: linear-gradient(to bottom right, #4f8ef7, #1c46c9);
+    -fx-background-color: linear-gradient(to bottom right, -zz-hero-start, -zz-hero-end);
     -fx-background-radius: 20;
     -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.28), 16, 0.1, 0, 5);
 }
@@ -406,12 +410,12 @@
 .guide-title {
     -fx-font-size: 24px;
     -fx-font-weight: bold;
-    -fx-text-fill: #0f172a;
+    -fx-text-fill: -zz-text-strong;
 }
 
 .guide-subtitle {
     -fx-font-size: 13.5px;
-    -fx-text-fill: #64748b;
+    -fx-text-fill: -zz-text-3;
 }
 
 .guide-action,
@@ -425,23 +429,23 @@
 }
 
 .guide-action {
-    -fx-background-color: #ffffff;
-    -fx-border-color: #dbe3ee;
+    -fx-background-color: -zz-surface;
+    -fx-border-color: -zz-border-strong;
     -fx-border-width: 1;
-    -fx-text-fill: #334155;
+    -fx-text-fill: -zz-text-2;
 }
 
 .guide-action:hover {
-    -fx-background-color: #f4f7fb;
-    -fx-border-color: #cbd7e8;
+    -fx-background-color: -zz-surface-subtle;
+    -fx-border-color: -zz-border-strong;
 }
 
 .guide-action:pressed {
-    -fx-background-color: #e8eef6;
+    -fx-background-color: -zz-control-muted;
 }
 
 .guide-action-primary {
-    -fx-background-color: linear-gradient(to right, #3b82f6, #2563eb);
+    -fx-background-color: linear-gradient(to right, -zz-accent-grad-start, -zz-accent);
     -fx-border-color: transparent;
     -fx-text-fill: #ffffff;
     -fx-font-weight: bold;
@@ -449,48 +453,48 @@
 }
 
 .guide-action-primary:hover {
-    -fx-background-color: linear-gradient(to right, #2f76f0, #1d4ed8);
+    -fx-background-color: linear-gradient(to right, -zz-accent-grad-hover-start, -zz-accent-hover);
 }
 
 .guide-action-primary:pressed {
-    -fx-background-color: linear-gradient(to right, #2563eb, #1e40af);
+    -fx-background-color: linear-gradient(to right, -zz-accent, -zz-accent-strong);
 }
 
 .guide-section-title {
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1e293b;
+    -fx-text-fill: -zz-text;
 }
 
 .guide-card {
-    -fx-background-color: #f8fafd;
+    -fx-background-color: -zz-surface-alt;
     -fx-background-radius: 13;
-    -fx-border-color: #e8eef6;
+    -fx-border-color: -zz-control-muted;
     -fx-border-radius: 13;
     -fx-border-width: 1;
     -fx-padding: 16 17 16 17;
 }
 
 .guide-card-icon {
-    -fx-background-color: #eaf1ff;
+    -fx-background-color: -zz-accent-soft;
     -fx-background-radius: 11;
 }
 
 .guide-card-title {
     -fx-font-size: 13.5px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1e293b;
+    -fx-text-fill: -zz-text;
 }
 
 .guide-card-desc {
     -fx-font-size: 12.5px;
-    -fx-text-fill: #64748b;
+    -fx-text-fill: -zz-text-3;
 }
 
 .guide-tip {
-    -fx-background-color: #eff6ff;
+    -fx-background-color: -zz-info-bg;
     -fx-background-radius: 11;
-    -fx-border-color: #dbeafe;
+    -fx-border-color: -zz-accent-border-soft;
     -fx-border-radius: 11;
     -fx-border-width: 1;
     -fx-padding: 12 15 12 13;
@@ -498,12 +502,12 @@
 
 .guide-tip-text {
     -fx-font-size: 12.5px;
-    -fx-text-fill: #3b5b8c;
+    -fx-text-fill: -zz-info-text;
 }
 
 .guide-footer {
     -fx-font-size: 12px;
-    -fx-text-fill: #94a3b8;
+    -fx-text-fill: -zz-text-muted;
 }
 
 /* ---------------- 文件列表 ---------------- */
@@ -530,7 +534,7 @@
 .file-table .column-header-background,
 .vault-table .column-header-background {
     -fx-background-color: transparent;
-    -fx-border-color: transparent transparent #eef2f7 transparent;
+    -fx-border-color: transparent transparent -zz-border-soft transparent;
     -fx-border-width: 0 0 1 0;
 }
 
@@ -545,7 +549,7 @@
 
 .file-table .column-header .label,
 .vault-table .column-header .label {
-    -fx-text-fill: #8593a8;
+    -fx-text-fill: -zz-text-muted;
     -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-alignment: CENTER_LEFT;
@@ -554,27 +558,27 @@
 
 .file-table .table-row-cell {
     -fx-background-color: transparent;
-    -fx-border-color: transparent transparent #f3f6fa transparent;
+    -fx-border-color: transparent transparent -zz-surface-muted transparent;
     -fx-border-width: 0 0 1 0;
     -fx-padding: 0;
     -fx-cell-size: 40px;
 }
 
 .file-table .table-row-cell:hover {
-    -fx-background-color: #f6f9ff;
+    -fx-background-color: -zz-row-hover;
 }
 
 .file-table .table-row-cell:selected {
-    -fx-background-color: #e9f1ff;
-    -fx-border-color: transparent transparent #e1ebfb transparent;
+    -fx-background-color: -zz-selected;
+    -fx-border-color: transparent transparent -zz-selected-border transparent;
 }
 
 .file-table .table-row-cell:selected .table-cell {
-    -fx-text-fill: #1e40af;
+    -fx-text-fill: -zz-accent-strong;
 }
 
 .file-table .table-row-cell:selected .name-label {
-    -fx-text-fill: #1d4ed8;
+    -fx-text-fill: -zz-accent-hover;
 }
 
 .file-table .table-row-cell:empty {
@@ -596,7 +600,7 @@
     -fx-padding: 0 10 0 10;
     -fx-alignment: CENTER_LEFT;
     -fx-font-size: 13px;
-    -fx-text-fill: #4b5a70;
+    -fx-text-fill: -zz-text-body;
 }
 
 .file-table .corner,
@@ -605,16 +609,16 @@
 }
 
 .name-label {
-    -fx-text-fill: #1e293b;
+    -fx-text-fill: -zz-text;
     -fx-font-size: 13px;
 }
 
 .archive-kind {
-    -fx-text-fill: #7c3aed;
+    -fx-text-fill: -zz-archive;
 }
 
 .placeholder-label {
-    -fx-text-fill: #94a3b8;
+    -fx-text-fill: -zz-text-muted;
     -fx-font-size: 13px;
 }
 
@@ -625,19 +629,19 @@
 }
 
 .status-text {
-    -fx-text-fill: #64748b;
+    -fx-text-fill: -zz-text-3;
     -fx-font-size: 12px;
 }
 
 .status-text-muted {
-    -fx-text-fill: #94a3b8;
+    -fx-text-fill: -zz-text-muted;
     -fx-font-size: 12px;
 }
 
 /* ---------------- 任务面板 ---------------- */
 .task-panel {
-    -fx-background-color: #ffffff;
-    -fx-border-color: #e6ebf3 transparent transparent transparent;
+    -fx-background-color: -zz-surface;
+    -fx-border-color: -zz-border transparent transparent transparent;
     -fx-border-width: 1 0 0 0;
 }
 
@@ -646,18 +650,18 @@
 }
 
 .task-title {
-    -fx-text-fill: #1e293b;
+    -fx-text-fill: -zz-text;
     -fx-font-size: 12.5px;
     -fx-font-weight: bold;
 }
 
 .task-detail {
-    -fx-text-fill: #64748b;
+    -fx-text-fill: -zz-text-3;
     -fx-font-size: 12px;
 }
 
 .task-percent {
-    -fx-text-fill: #475569;
+    -fx-text-fill: -zz-text-2;
     -fx-font-size: 12px;
 }
 
@@ -668,13 +672,13 @@
 }
 
 .task-progress .track {
-    -fx-background-color: #e8eef6;
+    -fx-background-color: -zz-control-muted;
     -fx-background-radius: 3;
     -fx-background-insets: 0;
 }
 
 .task-progress .bar {
-    -fx-background-color: linear-gradient(to right, #3b82f6, #2563eb);
+    -fx-background-color: linear-gradient(to right, -zz-accent-grad-start, -zz-accent);
     -fx-background-radius: 3;
     -fx-background-insets: 0;
     -fx-padding: 3;
@@ -686,7 +690,7 @@
 
 /* ---------------- 快捷操作进度窗 ---------------- */
 .progress-percent {
-    -fx-text-fill: #2563eb;
+    -fx-text-fill: -zz-accent;
     -fx-font-size: 12.5px;
     -fx-font-weight: bold;
 }
@@ -698,7 +702,7 @@
 }
 
 .toast {
-    -fx-background-color: rgba(15, 23, 42, 0.92);
+    -fx-background-color: -zz-toast-bg;
     -fx-text-fill: #ffffff;
     -fx-font-size: 13px;
     -fx-padding: 11 20 11 20;
@@ -708,21 +712,21 @@
 
 /* ---------------- 下拉框 / 复选框 ---------------- */
 .combo-box {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-surface;
     -fx-background-radius: 9;
-    -fx-border-color: #dbe3ee;
+    -fx-border-color: -zz-border-strong;
     -fx-border-radius: 9;
     -fx-border-width: 1;
     -fx-padding: 2 4 2 4;
 }
 
 .combo-box:focused {
-    -fx-border-color: #60a5fa;
+    -fx-border-color: -zz-focus-border;
     -fx-effect: dropshadow(gaussian, rgba(59, 130, 246, 0.20), 8, 0, 0, 0);
 }
 
 .combo-box > .list-cell {
-    -fx-text-fill: #1e293b;
+    -fx-text-fill: -zz-text;
     -fx-background-color: transparent;
     -fx-padding: 5 7 5 7;
 }
@@ -732,9 +736,9 @@
 }
 
 .combo-box-popup .list-view {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-surface;
     -fx-background-radius: 10;
-    -fx-border-color: #e6ebf3;
+    -fx-border-color: -zz-border;
     -fx-border-radius: 10;
     -fx-padding: 6;
     -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.14), 16, 0.1, 0, 6);
@@ -744,35 +748,35 @@
     -fx-background-color: transparent;
     -fx-background-radius: 6;
     -fx-padding: 6 10 6 10;
-    -fx-text-fill: #334155;
+    -fx-text-fill: -zz-text-2;
 }
 
 .combo-box-popup .list-cell:hover,
 .combo-box-popup .list-cell:filled:selected {
-    -fx-background-color: #eef4ff;
-    -fx-text-fill: #1d4ed8;
+    -fx-background-color: -zz-accent-softer;
+    -fx-text-fill: -zz-accent-hover;
 }
 
 .check-box {
-    -fx-text-fill: #334155;
+    -fx-text-fill: -zz-text-2;
     -fx-font-size: 13px;
 }
 
 .check-box .box {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-surface;
     -fx-background-radius: 5;
-    -fx-border-color: #c9d4e3;
+    -fx-border-color: -zz-border-strong;
     -fx-border-radius: 5;
     -fx-border-width: 1;
 }
 
 .check-box:selected .box {
-    -fx-background-color: #2563eb;
-    -fx-border-color: #2563eb;
+    -fx-background-color: -zz-accent;
+    -fx-border-color: -zz-accent;
 }
 
 .check-box:selected .mark {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-on-accent;
 }
 
 .check-box:disabled {
@@ -781,16 +785,16 @@
 
 /* 文件关联勾选网格 */
 .assoc-card {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-surface;
     -fx-background-radius: 12;
-    -fx-border-color: #e2e9f2;
+    -fx-border-color: -zz-border;
     -fx-border-radius: 12;
     -fx-border-width: 1;
     -fx-padding: 12;
 }
 
 .assoc-card .assoc-check {
-    -fx-background-color: #f8fafc;
+    -fx-background-color: -zz-surface-muted;
     -fx-background-radius: 8;
     -fx-border-color: transparent;
     -fx-border-radius: 8;
@@ -801,26 +805,26 @@
 }
 
 .assoc-card .assoc-check:hover {
-    -fx-background-color: #eef4ff;
+    -fx-background-color: -zz-accent-softer;
 }
 
 .assoc-card .assoc-check:selected {
-    -fx-background-color: #eff5ff;
-    -fx-border-color: #c7dcff;
-    -fx-text-fill: #1d4ed8;
+    -fx-background-color: -zz-accent-soft;
+    -fx-border-color: -zz-accent-border;
+    -fx-text-fill: -zz-accent-hover;
     -fx-font-weight: bold;
 }
 
 /* ---------------- 对话框 ---------------- */
 .app-dialog {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-surface;
     -fx-padding: 0;
 }
 
 .dialog-title {
     -fx-font-size: 18px;
     -fx-font-weight: bold;
-    -fx-text-fill: #0f172a;
+    -fx-text-fill: -zz-text-strong;
 }
 
 .dialog-badge {
@@ -829,47 +833,47 @@
 }
 
 .dialog-badge-info {
-    -fx-background-color: #eff6ff;
+    -fx-background-color: -zz-info-bg;
 }
 
 .dialog-badge-question {
-    -fx-background-color: #fff7ed;
+    -fx-background-color: -zz-warning-soft;
 }
 
 .dialog-badge-error {
-    -fx-background-color: #fef2f2;
+    -fx-background-color: -zz-danger-soft;
 }
 
 .dialog-subtitle {
     -fx-font-size: 12.5px;
-    -fx-text-fill: #64748b;
+    -fx-text-fill: -zz-text-3;
 }
 
 .dialog-message {
     -fx-font-size: 13px;
-    -fx-text-fill: #3b4a60;
+    -fx-text-fill: -zz-text-body;
 }
 
 .field-label {
     -fx-font-size: 12.5px;
-    -fx-text-fill: #475569;
+    -fx-text-fill: -zz-text-2;
 }
 
 .hint-label {
     -fx-font-size: 12px;
-    -fx-text-fill: #64748b;
+    -fx-text-fill: -zz-text-3;
 }
 
 .error-text {
     -fx-font-size: 12.5px;
-    -fx-text-fill: #dc2626;
+    -fx-text-fill: -zz-danger-text;
 }
 
 .conflict-path {
     -fx-font-size: 12.5px;
     -fx-font-family: "Consolas";
-    -fx-text-fill: #475569;
-    -fx-background-color: #f4f7fb;
+    -fx-text-fill: -zz-text-2;
+    -fx-background-color: -zz-surface-subtle;
     -fx-background-radius: 8;
     -fx-padding: 8 11 8 11;
 }
@@ -877,13 +881,13 @@
 .section-title {
     -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-text-fill: #94a3b8;
+    -fx-text-fill: -zz-text-muted;
     -fx-padding: 6 0 0 0;
 }
 
 .prop-value {
     -fx-font-size: 13px;
-    -fx-text-fill: #1e293b;
+    -fx-text-fill: -zz-text;
 }
 
 .mono {
@@ -891,24 +895,24 @@
 }
 
 .secondary-button {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-surface;
     -fx-background-radius: 9;
-    -fx-border-color: #dbe3ee;
+    -fx-border-color: -zz-border-strong;
     -fx-border-radius: 9;
     -fx-border-width: 1;
     -fx-padding: 7 13 7 13;
-    -fx-text-fill: #334155;
+    -fx-text-fill: -zz-text-2;
     -fx-font-size: 13px;
     -fx-graphic-text-gap: 6;
     -fx-cursor: hand;
 }
 
 .secondary-button:hover {
-    -fx-background-color: #f4f7fb;
+    -fx-background-color: -zz-surface-subtle;
 }
 
 .secondary-button:pressed {
-    -fx-background-color: #e8eef6;
+    -fx-background-color: -zz-control-muted;
 }
 
 .secondary-button:disabled {
@@ -916,23 +920,23 @@
 }
 
 .app-dialog .button {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-surface;
     -fx-background-radius: 9;
-    -fx-border-color: #dbe3ee;
+    -fx-border-color: -zz-border-strong;
     -fx-border-radius: 9;
     -fx-border-width: 1;
     -fx-padding: 7 18 7 18;
-    -fx-text-fill: #334155;
+    -fx-text-fill: -zz-text-2;
     -fx-font-size: 13px;
     -fx-cursor: hand;
 }
 
 .app-dialog .button:hover {
-    -fx-background-color: #f4f7fb;
+    -fx-background-color: -zz-surface-subtle;
 }
 
 .app-dialog .button:default {
-    -fx-background-color: linear-gradient(to right, #3b82f6, #2563eb);
+    -fx-background-color: linear-gradient(to right, -zz-accent-grad-start, -zz-accent);
     -fx-border-color: transparent;
     -fx-text-fill: #ffffff;
     -fx-font-weight: bold;
@@ -940,7 +944,7 @@
 }
 
 .app-dialog .button:default:hover {
-    -fx-background-color: linear-gradient(to right, #2f76f0, #1d4ed8);
+    -fx-background-color: linear-gradient(to right, -zz-accent-grad-hover-start, -zz-accent-hover);
 }
 
 .app-dialog .button:default:disabled {
@@ -949,7 +953,7 @@
 }
 
 .app-dialog .button.primary-tool {
-    -fx-background-color: linear-gradient(to right, #3b82f6, #2563eb);
+    -fx-background-color: linear-gradient(to right, -zz-accent-grad-start, -zz-accent);
     -fx-border-color: transparent;
     -fx-text-fill: #ffffff;
     -fx-font-weight: bold;
@@ -957,12 +961,12 @@
 }
 
 .app-dialog .button.primary-tool:hover {
-    -fx-background-color: linear-gradient(to right, #2f76f0, #1d4ed8);
+    -fx-background-color: linear-gradient(to right, -zz-accent-grad-hover-start, -zz-accent-hover);
     -fx-effect: dropshadow(gaussian, rgba(29, 78, 216, 0.36), 12, 0.1, 0, 4);
 }
 
 .app-dialog .button.primary-tool:pressed {
-    -fx-background-color: linear-gradient(to right, #2563eb, #1e40af);
+    -fx-background-color: linear-gradient(to right, -zz-accent, -zz-accent-strong);
 }
 
 .app-dialog .button.primary-tool .icon {
@@ -985,8 +989,8 @@
 
 /* ---------------- 密码库表格 ---------------- */
 .vault-table {
-    -fx-background-color: #ffffff;
-    -fx-border-color: #e6ebf3;
+    -fx-background-color: -zz-surface;
+    -fx-border-color: -zz-border;
     -fx-border-radius: 12;
     -fx-background-radius: 12;
     -fx-padding: 2 4 4 4;
@@ -997,21 +1001,21 @@
 
 .vault-table .table-row-cell {
     -fx-background-color: transparent;
-    -fx-border-color: transparent transparent #f3f6fa transparent;
+    -fx-border-color: transparent transparent -zz-surface-muted transparent;
     -fx-border-width: 0 0 1 0;
     -fx-cell-size: 36px;
 }
 
 .vault-table .table-row-cell:hover {
-    -fx-background-color: #f6f9ff;
+    -fx-background-color: -zz-row-hover;
 }
 
 .vault-table .table-row-cell:selected {
-    -fx-background-color: #e9f1ff;
+    -fx-background-color: -zz-selected;
 }
 
 .vault-table .table-row-cell:selected .table-cell {
-    -fx-text-fill: #1e40af;
+    -fx-text-fill: -zz-accent-strong;
 }
 
 .vault-table .table-row-cell:empty {
@@ -1023,15 +1027,15 @@
     -fx-border-color: transparent;
     -fx-padding: 0 10 0 10;
     -fx-font-size: 13px;
-    -fx-text-fill: #4b5a70;
+    -fx-text-fill: -zz-text-body;
     -fx-alignment: CENTER_LEFT;
 }
 
 /* ---------------- 弹出菜单 ---------------- */
 .context-menu {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -zz-surface;
     -fx-background-radius: 11;
-    -fx-border-color: #e6ebf3;
+    -fx-border-color: -zz-border;
     -fx-border-radius: 11;
     -fx-border-width: 1;
     -fx-padding: 6;
@@ -1044,20 +1048,20 @@
 }
 
 .menu-item .label {
-    -fx-text-fill: #3b4a60;
+    -fx-text-fill: -zz-text-body;
     -fx-font-size: 12.5px;
 }
 
 .menu-item:focused {
-    -fx-background-color: #eef4ff;
+    -fx-background-color: -zz-accent-softer;
 }
 
 .menu-item:focused .label {
-    -fx-text-fill: #1d4ed8;
+    -fx-text-fill: -zz-accent-hover;
 }
 
 .menu-item:disabled .label {
-    -fx-text-fill: #a8b3c4;
+    -fx-text-fill: -zz-text-disabled;
 }
 
 .context-menu .separator:horizontal {
@@ -1065,7 +1069,7 @@
 }
 
 .context-menu .separator:horizontal .line {
-    -fx-border-color: #eef2f7 transparent transparent transparent;
+    -fx-border-color: -zz-border-soft transparent transparent transparent;
     -fx-border-width: 1 0 0 0;
 }
 
@@ -1086,13 +1090,13 @@
 }
 
 .scroll-bar .thumb {
-    -fx-background-color: #d3dce8;
+    -fx-background-color: -zz-scroll-thumb;
     -fx-background-radius: 5;
     -fx-background-insets: 2;
 }
 
 .scroll-bar .thumb:hover {
-    -fx-background-color: #b9c5d6;
+    -fx-background-color: -zz-scroll-thumb-hover;
 }
 
 .scroll-bar .increment-button,
@@ -1121,7 +1125,7 @@
 
 /* ---------------- 其他 ---------------- */
 .tooltip {
-    -fx-background-color: #0f172a;
+    -fx-background-color: -zz-tooltip-bg;
     -fx-text-fill: #ffffff;
     -fx-font-size: 12px;
     -fx-background-radius: 7;

@@ -1,0 +1,81 @@
+/* ============================================================
+ * ZLLCY ZIP — 浅色主题
+ * 配色变量定义在 .root 上；同时在 .context-menu / .tooltip / .combo-box-popup
+ * 上重复定义，使右键菜单、工具提示与下拉弹窗也能解析到同一套配色。
+ * ============================================================ */
+
+.root, .context-menu, .tooltip, .combo-box-popup {
+    -zz-bg: #f2f5fb;
+    -zz-bg-start: #f5f8fd;
+    -zz-bg-end: #edf1f9;
+    -zz-surface: #ffffff;
+    -zz-surface-alt: #f8fafd;
+    -zz-surface-muted: #f3f6fa;
+    -zz-surface-subtle: #f4f7fb;
+    -zz-hover: #f1f5f9;
+    -zz-pressed: #e8eef6;
+    -zz-control-muted: #e8eef6;
+    -zz-row-hover: #f6f9ff;
+    -zz-selected: #e9f1ff;
+    -zz-selected-border: #e1ebfb;
+    -zz-border: #e6ebf3;
+    -zz-border-soft: #eef2f7;
+    -zz-border-strong: #dbe3ee;
+    -zz-text-strong: #0f172a;
+    -zz-text: #1e293b;
+    -zz-text-2: #475569;
+    -zz-text-body: #3b4a60;
+    -zz-text-3: #64748b;
+    -zz-text-muted: #94a3b8;
+    -zz-text-placeholder: #9aa8bd;
+    -zz-text-disabled: #a8b3c4;
+    -zz-accent: #2563eb;
+    -zz-accent-hover: #1d4ed8;
+    -zz-accent-strong: #1e40af;
+    -zz-accent-soft: #eaf1ff;
+    -zz-accent-softer: #eef4ff;
+    -zz-accent-border: #c7dcff;
+    -zz-accent-border-soft: #dbeafe;
+    -zz-accent-grad-start: #3b82f6;
+    -zz-accent-grad-hover-start: #2f76f0;
+    -zz-focus-border: #60a5fa;
+    -zz-focus-border-soft: #7aa7f8;
+    -zz-selection: #bfdbfe;
+    -zz-selection-text: #1e3a8a;
+    -zz-on-accent: #ffffff;
+    -zz-info-bg: #eff6ff;
+    -zz-info-text: #3b5b8c;
+    -zz-danger: #ef4444;
+    -zz-danger-text: #dc2626;
+    -zz-danger-soft: #fef2f2;
+    -zz-warning: #d97706;
+    -zz-warning-text: #b45309;
+    -zz-warning-soft: #fff7ed;
+    -zz-warning-grad-start: #fef3c7;
+    -zz-warning-grad-end: #fde68a;
+    -zz-folder: #f59e0b;
+    -zz-archive: #7c3aed;
+    -zz-image: #0ea5e9;
+    -zz-hero-start: #4f8ef7;
+    -zz-hero-end: #1c46c9;
+    -zz-toast-bg: rgba(15, 23, 42, 0.92);
+    -zz-tooltip-bg: #0f172a;
+    -zz-scroll-thumb: #d3dce8;
+    -zz-scroll-thumb-hover: #b9c5d6;
+
+    /* 覆盖 Modena 基础变量，使菜单勾选标记等原生元素配色一致 */
+    -fx-base: -zz-surface;
+    -fx-background: -zz-bg;
+    -fx-control-inner-background: -zz-surface;
+    -fx-control-inner-background-alt: -zz-surface-alt;
+    -fx-text-base-color: -zz-text;
+    -fx-text-background-color: -zz-text;
+    -fx-accent: -zz-accent;
+    -fx-focus-color: -zz-accent;
+    -fx-faint-focus-color: transparent;
+    -fx-mark-color: -zz-text;
+    -fx-mark-highlight-color: transparent;
+    -fx-selection-bar: -zz-accent-soft;
+    -fx-selection-bar-non-focused: -zz-hover;
+    -fx-selection-bar-text: -zz-text;
+}

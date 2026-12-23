@@ -26,6 +26,7 @@ import com.zllcy.zip.ui.dialogs.PropertiesDialog;
 import com.zllcy.zip.ui.dialogs.SettingsDialog;
 import com.sun.jna.platform.win32.Kernel32;
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -48,6 +49,7 @@ import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.control.Separator;
@@ -58,6 +60,7 @@ import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputControl;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.ToolBar;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.Dragboard;
@@ -106,6 +109,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /** 主窗口：文件浏览（本地文件系统 / 压缩包内部）、解压、压缩、密码库与任务中心。 */
 public final class MainWindow {
@@ -151,6 +157,19 @@ public final class MainWindow {
     private final Map<Path, Button> sidebarButtons = new LinkedHashMap<>();
     private final ContextMenu contextMenu = new ContextMenu();
 
+    private Scene scene;
+    private volatile ThemePreference themePreference;
+    private volatile Theme theme;
+    private final ScheduledExecutorService systemThemeWatcher = Executors.newSingleThreadScheduledExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "zllcy-system-theme");
+        thread.setDaemon(true);
+        return thread;
+    });
+    private RadioMenuItem lightThemeItem;
+    private RadioMenuItem darkThemeItem;
+    private RadioMenuItem systemThemeItem;
+    private Button themeBtn;
+
     // 导航状态
     private Mode mode = Mode.FS;
     private Path currentDir;
@@ -175,15 +194,38 @@ public final class MainWindow {
         this.settings = settings;
         this.passwordStore = passwordStore;
         this.tasks = new TaskManager(stage, this::toast, (title, msg) -> FxUtil.showError(stage, title, msg));
+        this.themePreference = ThemePreference.fromId(settings.getTheme());
+        this.theme = themePreference.resolve();
+        FxUtil.setTheme(this.theme);
         buildUi();
         initLocation();
+        updateThemeUi();
+        systemThemeWatcher.scheduleWithFixedDelay(this::pollSystemTheme, 1, 1, TimeUnit.SECONDS);
     }
 
     public StackPane getRoot() {
         return rootStack;
     }
 
+    /** 由 ZipApplication 在创建 Scene 后调用：应用主题、监听窗口显示。 */
+    public void initializeScene(Scene scene) {
+        this.scene = scene;
+        FxUtil.setTheme(theme);
+        Theme.apply(scene, theme);
+        stage.showingProperty().addListener((obs, wasShowing, showing) -> {
+            if (showing) {
+                applyWindowAppearance();
+                Platform.runLater(this::applyWindowAppearance);
+            }
+        });
+        if (stage.isShowing()) {
+            applyWindowAppearance();
+            Platform.runLater(this::applyWindowAppearance);
+        }
+    }
+
     public void shutdown() {
+        systemThemeWatcher.shutdownNow();
         if (shellProgressWatch != null) {
             shellProgressWatch.stop();
             shellProgressWatch = null;
@@ -361,7 +403,7 @@ public final class MainWindow {
         root.setBottom(bottom);
 
         rootStack.getChildren().addAll(root, toasts.node());
-        rootStack.getStyleClass().add("app-stack");
+        rootStack.getStyleClass().addAll("app-stack", "root");
         StackPane.setAlignment(toasts.node(), Pos.BOTTOM_CENTER);
 
         setupDragAndDrop();
@@ -385,12 +427,7 @@ public final class MainWindow {
         MenuItem test = new MenuItem("测试压缩包");
         test.setOnAction(e -> testSelectedArchives());
         MenuItem settingsItem = new MenuItem("设置…");
-        settingsItem.setOnAction(e -> {
-            if (SettingsDialog.show(stage, settings, passwordStore.configDir(), passwordStore)) {
-                refreshCurrent();
-                toast("设置已保存");
-            }
-        });
+        settingsItem.setOnAction(e -> showSettings());
         MenuItem exit = new MenuItem("退出");
         exit.setOnAction(e -> stage.close());
         file.getItems().addAll(newArchive, openArchive, openFolder, new SeparatorMenuItem(), test,
@@ -443,12 +480,7 @@ public final class MainWindow {
         MenuItem taskCancel = new MenuItem("取消所有后台任务");
         taskCancel.setOnAction(e -> tasks.cancelAll());
         MenuItem settings2 = new MenuItem("设置…");
-        settings2.setOnAction(e -> {
-            if (SettingsDialog.show(stage, settings, passwordStore.configDir(), passwordStore)) {
-                refreshCurrent();
-                toast("设置已保存");
-            }
-        });
+        settings2.setOnAction(e -> showSettings());
         MenuItem assocMenuItem = new MenuItem("文件关联（勾选后缀）…");
         assocMenuItem.setOnAction(e -> FileAssociationDialog.show(stage));
         tools.getItems().addAll(taskCancel, new SeparatorMenuItem(), assocMenuItem,
@@ -478,8 +510,99 @@ public final class MainWindow {
                         "让文件打包与解压更轻松。"));
         help.getItems().addAll(guide, shortcuts, about);
 
-        bar.getMenus().addAll(file, edit, pwd, tools, help);
+        Menu view = new Menu("视图(V)");
+        view.setMnemonicParsing(true);
+        ToggleGroup themeGroup = new ToggleGroup();
+        lightThemeItem = new RadioMenuItem("浅色");
+        lightThemeItem.setToggleGroup(themeGroup);
+        lightThemeItem.setOnAction(e -> selectThemePreference(ThemePreference.LIGHT, true));
+        darkThemeItem = new RadioMenuItem("深色");
+        darkThemeItem.setToggleGroup(themeGroup);
+        darkThemeItem.setOnAction(e -> selectThemePreference(ThemePreference.DARK, true));
+        systemThemeItem = new RadioMenuItem("跟随系统");
+        systemThemeItem.setToggleGroup(themeGroup);
+        systemThemeItem.setOnAction(e -> selectThemePreference(ThemePreference.SYSTEM, true));
+        Menu themeMenu = new Menu("主题");
+        themeMenu.getItems().addAll(lightThemeItem, darkThemeItem, systemThemeItem);
+        view.getItems().add(themeMenu);
+
+        bar.getMenus().addAll(file, edit, view, pwd, tools, help);
         return bar;
+    }
+
+    private void showSettings() {
+        if (SettingsDialog.show(stage, settings, passwordStore.configDir(), passwordStore)) {
+            ThemePreference pref = ThemePreference.fromId(settings.getTheme());
+            if (pref != themePreference) selectThemePreference(pref, false);
+            refreshCurrent();
+            toast("设置已保存");
+        }
+    }
+
+    // ================================================================ 主题
+
+    private void toggleTheme() {
+        ThemePreference next = theme == Theme.DARK ? ThemePreference.LIGHT : ThemePreference.DARK;
+        selectThemePreference(next, true);
+    }
+
+    private void selectThemePreference(ThemePreference preference, boolean persist) {
+        if (preference == null) return;
+        themePreference = preference;
+        if (persist) {
+            settings.setTheme(preference.id());
+            settings.save();
+        }
+        applyTheme(preference.resolve());
+    }
+
+    private void applyTheme(Theme newTheme) {
+        theme = newTheme == null ? Theme.LIGHT : newTheme;
+        FxUtil.setTheme(theme);
+        if (scene != null) Theme.apply(scene, theme);
+        applyWindowAppearance();
+        updateThemeUi();
+    }
+
+    private void applyWindowAppearance() {
+        if (stage.isShowing()) WindowAppearance.apply(stage, theme);
+    }
+
+    private void pollSystemTheme() {
+        if (themePreference != ThemePreference.SYSTEM) return;
+        Theme current;
+        try {
+            current = SystemTheme.current();
+        } catch (Throwable error) {
+            return;
+        }
+        if (current == theme) return;
+        Platform.runLater(() -> {
+            if (themePreference == ThemePreference.SYSTEM && current != theme) {
+                applyTheme(current);
+            }
+        });
+    }
+
+    private void updateThemeUi() {
+        boolean dark = theme == Theme.DARK;
+        if (lightThemeItem != null) {
+            lightThemeItem.setSelected(themePreference == ThemePreference.LIGHT);
+        }
+        if (darkThemeItem != null) {
+            darkThemeItem.setSelected(themePreference == ThemePreference.DARK);
+        }
+        if (systemThemeItem != null) {
+            systemThemeItem.setSelected(themePreference == ThemePreference.SYSTEM);
+        }
+        if (themeBtn != null) {
+            themeBtn.setGraphic(Icons.of(dark ? "sun" : "moon", 17, "icon-muted"));
+            String target = dark ? "浅色" : "深色";
+            String tip = themePreference == ThemePreference.SYSTEM
+                    ? "当前跟随系统（" + (dark ? "深色" : "浅色") + "），点击切换到" + target + "主题"
+                    : "切换到" + target + "主题";
+            themeBtn.setTooltip(new Tooltip(tip));
+        }
     }
 
     private Button toolButton(String text, String icon, String iconClass, String tip, Runnable action) {
@@ -501,8 +624,16 @@ public final class MainWindow {
         newFolderBtn = toolButton("新建文件夹", "new_folder", "icon-accent", "在当前文件夹中新建文件夹 (Ctrl+Shift+N)", this::newFolder);
         deleteBtn = toolButton("删除", "delete", "icon-danger", "永久删除选中的项目 (Delete)", this::deleteSelected);
         refreshBtn = toolButton("刷新", "refresh", "icon-muted", "刷新当前视图 (F5)", this::refreshCurrent);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        spacer.setMinWidth(12);
+        themeBtn = new Button(null, Icons.of("moon", 17, "icon-muted"));
+        themeBtn.getStyleClass().addAll("tool-button", "theme-tool");
+        themeBtn.setTooltip(new Tooltip("切换主题"));
+        themeBtn.setFocusTraversable(false);
+        themeBtn.setOnAction(e -> toggleTheme());
         ToolBar bar = new ToolBar(compressBtn, new Separator(), extractToBtn, extractHereBtn, extractSmartBtn,
-                new Separator(), testBtn, new Separator(), newFolderBtn, deleteBtn, refreshBtn);
+                new Separator(), testBtn, new Separator(), newFolderBtn, deleteBtn, refreshBtn, spacer, themeBtn);
         bar.getStyleClass().add("main-toolbar");
         return bar;
     }
