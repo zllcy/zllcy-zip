@@ -1,5 +1,7 @@
 package com.zllcy.zip.ui;
 
+import com.zllcy.zip.core.ArchiveFormat;
+
 import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.Pointer;
@@ -38,43 +40,35 @@ import java.util.Set;
  * UserChoiceLatest，使本程序成为真正的默认打开方式；取消关联时再恢复原来的默认程序。</p>
  */
 public final class FileAssociations {
-    private static final String PROG_ID = "ZLLCYZip.Archive";
+    static final String PROG_ID = "ZLLCYZip.Archive";
     private static final String PROG_NAME = "ZLLCY ZIP 压缩包";
     private static final String APP_NAME = "ZLLCY ZIP";
     private static final String COMPANY_KEY = "Software\\ZLLCY";
     private static final String CAPABILITIES_KEY = COMPANY_KEY + "\\ZLLCY ZIP\\Capabilities";
     private static final String REGISTERED_APPS = "Software\\RegisteredApplications";
-    private static final String CLASSES = "Software\\Classes\\";
+    static final String CLASSES = "Software\\Classes\\";
     private static final String APPLICATIONS = CLASSES + "Applications\\";
     private static final String FILE_EXTS = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\";
     private static final String BACKUP_FILE = "associations.properties";
 
-    /** 资源管理器右键菜单项：注册表键名、显示文本、命令行参数。 */
-    private record ShellVerb(String key, String label, String flag) {
-    }
-
-    private static final List<ShellVerb> SHELL_VERBS = List.of(
-            new ShellVerb("01extractfiles", "解压文件…", "--extract-files"),
-            new ShellVerb("02extracthere", "解压到当前文件夹", "--extract-here"),
-            new ShellVerb("03extractsmart", "智能解压", "--extract-smart"));
-
-    /** 任意文件/文件夹右键菜单中的压缩操作。 */
-    private record CompressVerb(String key, String label, String flag) {
-    }
-
-    private static final List<CompressVerb> COMPRESS_VERBS = List.of(
-            new CompressVerb("ZLLCY.Zip.CompressZip", "压缩为 ZIP", "--compress-zip"),
-            new CompressVerb("ZLLCY.Zip.CompressDialog", "添加到压缩包…", "--compress-dialog"));
-
-    private static final List<String> COMPRESS_SHELLS = List.of(
-            CLASSES + "*\\shell",
-            CLASSES + "Directory\\shell");
-
     /** 支持的常用压缩/归档后缀（不含点）。 */
-    private static final List<String> EXTENSIONS = List.of(
-            "zip", "zipx", "7z", "rar", "tar", "tgz", "gz", "bz2", "tbz", "tbz2",
-            "xz", "txz", "zst", "tzst", "iso", "cab", "arj", "lzh", "lha",
-            "wim", "cpio", "rpm", "chm", "xar", "udf", "lzma");
+    private static final List<String> EXTENSIONS = java.util.Arrays.stream(ArchiveFormat.values())
+            .flatMap(format -> format.extensions().stream())
+            .filter(ext -> !ext.contains(".")) // Explorer 按最后一段扩展名匹配
+            .distinct().toList();
+
+    public static final Set<String> COMMON = Set.of("zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz");
+    private static final String SELECTION_KEY = "Software\\ZLLCY ZIP\\Preferences";
+
+    public static Set<String> initialSelection(Set<String> linked) {
+        if (!linked.isEmpty()) return linked;
+        return queryValue(WinReg.HKEY_CURRENT_USER, SELECTION_KEY, "AssociationsSaved") == null
+                ? COMMON : Set.of();
+    }
+
+    public static void markSelectionSaved() {
+        setValue(SELECTION_KEY, "AssociationsSaved", "1");
+    }
 
     private FileAssociations() {
     }
@@ -120,7 +114,7 @@ public final class FileAssociations {
 
     /** 注册全部常用后缀关联，返回关联的后缀数量。 */
     public static int register() {
-        return register(EXTENSIONS);
+        return register(COMMON);
     }
 
     /** 注册勾选的后缀关联，返回关联的后缀数量。 */
@@ -134,8 +128,6 @@ public final class FileAssociations {
             setDefault(CLASSES + PROG_ID + "\\DefaultIcon", quoted(info.iconLocation) + ",0");
             setDefault(CLASSES + PROG_ID + "\\shell", "open");
             setDefault(CLASSES + PROG_ID + "\\shell\\open\\command", info.command);
-            writeShellVerbs(info);
-            writeCompressVerbs(info);
 
             // 注册为系统“默认应用”和“打开方式”中可识别的应用
             if (info.exe != null) {
@@ -225,7 +217,6 @@ public final class FileAssociations {
             refreshRestoredLatestChoice(ext);
         }
         if (associatedCount() == 0) {
-            removeCompressVerbs();
             deleteKeyTree(CLASSES + PROG_ID);
             if (info.exe != null) deleteKeyTree(APPLICATIONS + info.exeName);
             deleteValue(REGISTERED_APPS, APP_NAME);
@@ -238,73 +229,6 @@ public final class FileAssociations {
         }
         notifyShell();
         return done;
-    }
-
-    /** 在 ProgId 下写入资源管理器右键菜单项。 */
-    private static void writeShellVerbs(LauncherInfo info) {
-        String shell = CLASSES + PROG_ID + "\\shell";
-        Set<String> keep = new LinkedHashSet<>();
-        keep.add("open");
-        for (ShellVerb verb : SHELL_VERBS) keep.add(verb.key());
-        // 清理旧版本注册过、当前不再提供的菜单项
-        if (keyExists(shell)) {
-            try {
-                for (String child : Advapi32Util.registryGetKeys(WinReg.HKEY_CURRENT_USER, shell)) {
-                    if (!keep.contains(child)) deleteKeyTree(shell + "\\" + child);
-                }
-            } catch (Exception ignored) {
-            }
-        }
-        String placeholder = "\"%1\"";
-        String icon = quoted(info.iconLocation) + ",0";
-        for (ShellVerb verb : SHELL_VERBS) {
-            String key = shell + "\\" + verb.key();
-            setDefault(key, verb.label());
-            setValue(key, "Icon", icon);
-            setDefault(key + "\\command", verbCommand(info, verb.flag(), placeholder));
-        }
-    }
-
-    /** 在任意文件/文件夹（Directory）右键菜单下写入压缩操作。 */
-    private static void writeCompressVerbs(LauncherInfo info) {
-        String placeholder = "\"%1\"";
-        String icon = quoted(info.iconLocation) + ",0";
-        Set<String> keep = new LinkedHashSet<>();
-        for (CompressVerb verb : COMPRESS_VERBS) keep.add(verb.key());
-        for (String shell : COMPRESS_SHELLS) {
-            // 清理旧版本注册过、当前不再提供的菜单项（如“压缩为 7Z”）
-            if (keyExists(shell)) {
-                try {
-                    for (String child : Advapi32Util.registryGetKeys(WinReg.HKEY_CURRENT_USER, shell)) {
-                        if (child.startsWith("ZLLCY.Zip.") && !keep.contains(child)) {
-                            deleteKeyTree(shell + "\\" + child);
-                        }
-                    }
-                } catch (Exception ignored) {
-                }
-            }
-            for (CompressVerb verb : COMPRESS_VERBS) {
-                String key = shell + "\\" + verb.key();
-                setDefault(key, verb.label());
-                setValue(key, "Icon", icon);
-                setDefault(key + "\\command", verbCommand(info, verb.flag(), placeholder));
-            }
-        }
-    }
-
-    private static void removeCompressVerbs() {
-        for (String shell : COMPRESS_SHELLS) {
-            deleteKeyTree(shell + "\\ZLLCY.Zip.Compress7z");
-            for (CompressVerb verb : COMPRESS_VERBS) {
-                deleteKeyTree(shell + "\\" + verb.key());
-            }
-        }
-    }
-
-    private static String verbCommand(LauncherInfo info, String flag, String placeholder) {
-        return info.command.contains(placeholder)
-                ? info.command.replace(placeholder, flag + " " + placeholder)
-                : info.command + " " + flag;
     }
 
     private static List<String> normalizeExtensions(Collection<String> extensions) {
@@ -331,10 +255,10 @@ public final class FileAssociations {
 
     // ================================================================ 启动命令解析
 
-    private record LauncherInfo(String command, String iconLocation, Path exe, String exeName) {
+    record LauncherInfo(String command, String iconLocation, Path exe, String exeName) {
     }
 
-    private static LauncherInfo resolveLauncher() {
+    static LauncherInfo resolveLauncher() {
         Path exe = findPackagedExe();
         if (exe != null) {
             String q = quoted(exe.toAbsolutePath().toString());
@@ -404,13 +328,13 @@ public final class FileAssociations {
         return Files.isRegularFile(java) ? java : javaw;
     }
 
-    private static String quoted(String s) {
+    static String quoted(String s) {
         return "\"" + s.replace("\"", "") + "\"";
     }
 
     // ================================================================ 注册表读写
 
-    private static void notifyShell() {
+    static void notifyShell() {
         try {
             // SHCNE_ASSOCCHANGED = 0x08000000
             Shell32Ext.INSTANCE.SHChangeNotify(0x08000000, 0, null, null);
@@ -456,7 +380,7 @@ public final class FileAssociations {
     }
 
     /** 设置字符串值；name 为 null 或空串时写默认值。 */
-    private static void setValue(String subKey, String name, String value) {
+    static void setValue(String subKey, String name, String value) {
         WinReg.HKEY key = createKey(subKey);
         try {
             String valueName = (name == null || name.isEmpty()) ? null : name;
@@ -468,7 +392,7 @@ public final class FileAssociations {
         }
     }
 
-    private static void setDefault(String subKey, String value) {
+    static void setDefault(String subKey, String value) {
         setValue(subKey, null, value);
     }
 
@@ -611,7 +535,7 @@ public final class FileAssociations {
         }
     }
 
-    private static void deleteKeyTree(String subKey) {
+    static void deleteKeyTree(String subKey) {
         String[] children;
         try {
             children = Advapi32Util.registryGetKeys(WinReg.HKEY_CURRENT_USER, subKey);
@@ -709,7 +633,7 @@ public final class FileAssociations {
         return nodes;
     }
 
-    private static boolean keyExists(String subKey) {
+    static boolean keyExists(String subKey) {
         WinReg.HKEYByReference hk = new WinReg.HKEYByReference();
         int rc = Advapi32.INSTANCE.RegOpenKeyEx(WinReg.HKEY_CURRENT_USER, subKey, 0, WinNT.KEY_READ, hk);
         if (rc != 0) return false;

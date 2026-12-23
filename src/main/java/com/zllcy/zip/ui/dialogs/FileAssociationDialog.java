@@ -2,7 +2,7 @@ package com.zllcy.zip.ui.dialogs;
 
 import com.zllcy.zip.ui.FileAssociations;
 import com.zllcy.zip.ui.FxUtil;
-import com.zllcy.zip.ui.Icons;
+import com.zllcy.zip.ui.ExplorerMenu;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -14,13 +14,13 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
+import javafx.geometry.HPos;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
 import java.util.LinkedHashMap;
-import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -38,145 +38,107 @@ public final class FileAssociationDialog {
             Dialog<Void> dialog = new Dialog<>();
             FxUtil.fixOwner(dialog, owner);
             dialog.setTitle("文件关联");
-
-            VBox content = new VBox(10);
-            content.setPadding(new Insets(20, 22, 6, 22));
-            content.setPrefWidth(560);
-
-            Label title = new Label("文件关联");
-            title.getStyleClass().add("dialog-title");
-            Label subtitle = new Label("勾选要关联的后缀（仅影响当前用户）");
-            subtitle.getStyleClass().add("dialog-subtitle");
-            subtitle.setWrapText(true);
-
-            Map<String, CheckBox> boxes = new LinkedHashMap<>();
-            GridPane grid = new GridPane();
-            grid.setHgap(8);
-            grid.setVgap(8);
+            Set<String> linked = FileAssociations.associatedExtensions();
+            Set<String> initial = FileAssociations.initialSelection(linked);
+            Set<String> menus = ExplorerMenu.selectedExtensions();
+            Map<String, CheckBox> defaults = new LinkedHashMap<>();
+            Map<String, CheckBox> extracts = new LinkedHashMap<>();
+            GridPane header = columns();
+            GridPane grid = columns();
             grid.getStyleClass().add("assoc-card");
-            int columns = 4;
-            for (int c = 0; c < columns; c++) {
-                ColumnConstraints cc = new ColumnConstraints();
-                cc.setPercentWidth(100.0 / columns);
-                grid.getColumnConstraints().add(cc);
+            header.getStyleClass().add("assoc-card");
+            header.add(new Label("文件后缀"), 0, 0);
+            header.add(new Label("默认打开"), 1, 0);
+            header.add(new Label("右键解压"), 2, 0);
+            HBox defaultActions = selectionButtons(defaults);
+            Button common = new Button("关联常用");
+            common.setOnAction(e -> defaults.forEach((ext, box) ->
+                    box.setSelected(FileAssociations.COMMON.contains(ext))));
+            defaultActions.getChildren().add(common);
+            header.add(defaultActions, 1, 1);
+            header.add(selectionButtons(extracts), 2, 1);
+            int row = 0;
+            for (String ext : FileAssociations.extensions()) {
+                grid.add(new Label("." + ext), 0, row);
+                grid.add(option(defaults, ext, initial, "默认打开"), 1, row);
+                grid.add(option(extracts, ext, menus, "右键解压"), 2, row++);
             }
-            Set<String> associated = FileAssociations.associatedExtensions();
-            boolean noneAssociated = associated.isEmpty();
-            List<String> exts = FileAssociations.extensions();
-            for (int i = 0; i < exts.size(); i++) {
-                String ext = exts.get(i);
-                CheckBox cb = new CheckBox("." + ext);
-                cb.getStyleClass().add("assoc-check");
-                cb.setMaxWidth(Double.MAX_VALUE);
-                cb.setSelected(noneAssociated || associated.contains(ext));
-                boxes.put(ext, cb);
-                grid.add(cb, i % columns, i / columns);
-            }
-
-            CheckBox selectAll = new CheckBox("全选");
-            Label countLabel = new Label();
-            countLabel.getStyleClass().add("hint-label");
-            Region topSpacer = new Region();
-            HBox.setHgrow(topSpacer, Priority.ALWAYS);
-            HBox topRow = new HBox(8, selectAll, topSpacer, countLabel);
-            topRow.setAlignment(Pos.CENTER_LEFT);
-
-            boolean[] syncing = {false};
-            Runnable updateSummary = () -> {
-                int selected = 0;
-                for (CheckBox cb : boxes.values()) {
-                    if (cb.isSelected()) selected++;
-                }
-                int total = boxes.size();
-                syncing[0] = true;
-                selectAll.setIndeterminate(selected > 0 && selected < total);
-                selectAll.setSelected(selected == total);
-                syncing[0] = false;
-                countLabel.setText("已选 " + selected + " 项 · 当前已关联 " + FileAssociations.associatedCount() + " 项");
-            };
-            for (CheckBox cb : boxes.values()) {
-                cb.selectedProperty().addListener((obs, old, v) -> {
-                    if (!syncing[0]) updateSummary.run();
-                });
-            }
-            selectAll.selectedProperty().addListener((obs, old, v) -> {
-                if (syncing[0]) return;
-                syncing[0] = true;
-                for (CheckBox cb : boxes.values()) cb.setSelected(v);
-                syncing[0] = false;
-                updateSummary.run();
-            });
-            updateSummary.run();
-
-            Label hint = new Label("关联后设为默认打开程序，使用 ZLLCY ZIP 的文件图标；右键压缩包可快捷解压，右键任意文件/文件夹可快捷压缩。");
-            hint.getStyleClass().add("hint-label");
+            ScrollPane scroll = new ScrollPane(grid);
+            scroll.setFitToWidth(true);
+            scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+            scroll.setPrefViewportHeight(300);
+            CheckBox compress = new CheckBox("在任意文件和文件夹的右键菜单中显示压缩操作");
+            compress.setSelected(ExplorerMenu.compressionEnabled());
+            Label hint = new Label("勾选“默认打开”会更改打开方式和图标。只需快捷解压时，勾选“右键解压”即可。");
             hint.setWrapText(true);
-
-            Label status = new Label("");
-            status.getStyleClass().add("hint-label");
+            hint.getStyleClass().add("hint-label");
+            Label status = new Label();
             status.setWrapText(true);
-            status.setMinHeight(18);
-
-            Button linkBtn = new Button("关联所选", Icons.of("check", 14));
-            linkBtn.getStyleClass().addAll("tool-button", "primary-tool");
-            Button unlinkBtn = new Button("取消所选关联", Icons.of("close", 14, "icon-muted"));
-            unlinkBtn.getStyleClass().add("secondary-button");
-            HBox actions = new HBox(10, linkBtn, unlinkBtn);
-            actions.setAlignment(Pos.CENTER_LEFT);
-
-            Runnable syncToRegistry = () -> {
-                Set<String> current = FileAssociations.associatedExtensions();
-                syncing[0] = true;
-                for (Map.Entry<String, CheckBox> e : boxes.entrySet()) {
-                    e.getValue().setSelected(current.contains(e.getKey()));
-                }
-                syncing[0] = false;
-                updateSummary.run();
-            };
-
-            linkBtn.setOnAction(e -> {
-                List<String> selected = boxes.entrySet().stream()
-                        .filter(en -> en.getValue().isSelected())
-                        .map(Map.Entry::getKey)
-                        .toList();
-                if (selected.isEmpty()) {
-                    status.setText("请先勾选后缀。");
-                    return;
-                }
-                try {
-                    int n = FileAssociations.register(selected);
-                    syncToRegistry.run();
-                    status.setText("已关联 " + n + " 个后缀，并设为默认打开程序。");
-                } catch (Exception ex) {
-                    status.setText("关联失败：" + ex.getMessage());
-                }
-            });
-            unlinkBtn.setOnAction(e -> {
-                List<String> selected = boxes.entrySet().stream()
-                        .filter(en -> en.getValue().isSelected())
-                        .map(Map.Entry::getKey)
-                        .toList();
-                if (selected.isEmpty()) {
-                    status.setText("请先勾选后缀。");
-                    return;
-                }
-                try {
-                    int n = FileAssociations.unregister(selected);
-                    syncToRegistry.run();
-                    status.setText(n > 0 ? "已取消 " + n + " 个后缀关联，并恢复原默认程序。"
-                            : "所选后缀未关联到 ZLLCY ZIP。");
-                } catch (Exception ex) {
-                    status.setText("取消关联失败：" + ex.getMessage());
-                }
-            });
-
-            content.getChildren().addAll(title, subtitle, topRow, grid, hint, status, actions);
+            VBox content = new VBox(10, hint, header, scroll, compress, status);
+            content.setPadding(new Insets(16));
+            content.setPrefWidth(600);
             dialog.getDialogPane().setContent(content);
-            ButtonType close = new ButtonType("关闭", ButtonBar.ButtonData.CANCEL_CLOSE);
-            dialog.getDialogPane().getButtonTypes().add(close);
+            ButtonType save = new ButtonType("保存", ButtonBar.ButtonData.OK_DONE);
+            dialog.getDialogPane().getButtonTypes().addAll(save, new ButtonType("取消", ButtonBar.ButtonData.CANCEL_CLOSE));
+            dialog.getDialogPane().lookupButton(save).addEventFilter(javafx.event.ActionEvent.ACTION, event -> {
+                try {
+                    Set<String> wanted = selected(defaults);
+                    Set<String> added = new LinkedHashSet<>(wanted);
+                    added.removeAll(linked);
+                    Set<String> removed = new LinkedHashSet<>(linked);
+                    removed.removeAll(wanted);
+                    if (!added.isEmpty()) FileAssociations.register(added);
+                    if (!removed.isEmpty()) FileAssociations.unregister(removed);
+                    ExplorerMenu.configure(selected(extracts), compress.isSelected());
+                    FileAssociations.markSelectionSaved();
+                } catch (RuntimeException ex) {
+                    event.consume();
+                    linked.clear();
+                    linked.addAll(FileAssociations.associatedExtensions());
+                    status.setText("部分设置未保存：" + ex.getMessage());
+                }
+            });
             FxUtil.style(dialog);
             dialog.showAndWait();
             return null;
         });
+    }
+
+    private static GridPane columns() {
+        GridPane pane = new GridPane();
+        pane.setVgap(8);
+        for (int width : new int[]{22, 39, 39}) {
+            ColumnConstraints column = new ColumnConstraints();
+            column.setPercentWidth(width);
+            column.setHalignment(HPos.CENTER);
+            pane.getColumnConstraints().add(column);
+        }
+        return pane;
+    }
+
+    private static CheckBox option(Map<String, CheckBox> boxes, String ext, Set<String> current, String label) {
+        CheckBox box = new CheckBox();
+        box.setAccessibleText("." + ext + " " + label);
+        box.setSelected(current.contains(ext));
+        boxes.put(ext, box);
+        return box;
+    }
+
+    private static HBox selectionButtons(Map<String, CheckBox> boxes) {
+        Button all = new Button("全选");
+        Button none = new Button("取消全选");
+        all.setOnAction(e -> boxes.values().forEach(box -> box.setSelected(true)));
+        none.setOnAction(e -> boxes.values().forEach(box -> box.setSelected(false)));
+        HBox buttons = new HBox(4, all, none);
+        buttons.setAlignment(Pos.CENTER);
+        return buttons;
+    }
+
+    private static Set<String> selected(Map<String, CheckBox> boxes) {
+        Set<String> result = new LinkedHashSet<>();
+        boxes.forEach((ext, box) -> {
+            if (box.isSelected()) result.add(ext);
+        });
+        return result;
     }
 }

@@ -481,7 +481,7 @@ public final class MainWindow {
         taskCancel.setOnAction(e -> tasks.cancelAll());
         MenuItem settings2 = new MenuItem("设置…");
         settings2.setOnAction(e -> showSettings());
-        MenuItem assocMenuItem = new MenuItem("文件关联（勾选后缀）…");
+        MenuItem assocMenuItem = new MenuItem("文件关联…");
         assocMenuItem.setOnAction(e -> FileAssociationDialog.show(stage));
         tools.getItems().addAll(taskCancel, new SeparatorMenuItem(), assocMenuItem,
                 new SeparatorMenuItem(), settings2);
@@ -2405,9 +2405,10 @@ public final class MainWindow {
         // 场景在 ZipApplication 中创建后，由那里注册过滤器回调本方法
     }
 
-    /** 让文件列表获得焦点（启动后调用，避免地址栏初始获得焦点并全选）。 */
-    public void focusTable() {
-        table.requestFocus();
+    /** 引导页隐藏了文件列表，启动时由窗口容器接收焦点。 */
+    public void focusInitialView() {
+        if (guideVisible) rootStack.requestFocus();
+        else table.requestFocus();
     }
 
     /** 由 ZipApplication 在 Scene 创建后调用。 */

@@ -4,6 +4,7 @@ import com.zllcy.zip.core.OverwriteMode;
 import com.zllcy.zip.password.PasswordStore;
 import com.zllcy.zip.settings.AppConfig;
 import com.zllcy.zip.ui.FileAssociations;
+import com.zllcy.zip.ui.ExplorerMenu;
 import com.zllcy.zip.ui.FxUtil;
 import com.zllcy.zip.ui.Icons;
 import com.zllcy.zip.ui.ThemePreference;
@@ -122,12 +123,12 @@ public final class SettingsDialog {
             manager.getStyleClass().add("secondary-button");
             manager.setOnAction(e -> PasswordManagerDialog.show(owner, store));
 
-            Label section3 = new Label("文件关联");
+            Label section3 = new Label("Windows 资源管理器");
             section3.getStyleClass().add("section-title");
             Label assocHint = new Label();
             assocHint.getStyleClass().add("hint-label");
             assocHint.setWrapText(true);
-            Button assocBtn = new Button("管理文件关联…", Icons.of("zip", 14, "icon-accent"));
+            Button assocBtn = new Button("文件关联…", Icons.of("zip", 14, "icon-accent"));
             assocBtn.getStyleClass().add("secondary-button");
 
             Runnable refreshAssoc = () -> {
@@ -137,7 +138,7 @@ public final class SettingsDialog {
                     return;
                 }
                 int count = FileAssociations.associatedCount();
-                assocHint.setText(count > 0 ? "已关联 " + count + " 个后缀。" : "未关联任何后缀。");
+                assocHint.setText("默认打开 " + count + " 种格式，右键解压 " + ExplorerMenu.selectedExtensions().size() + " 种格式。");
             };
             refreshAssoc.run();
 

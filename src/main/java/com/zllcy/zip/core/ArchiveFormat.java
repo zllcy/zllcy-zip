@@ -25,7 +25,7 @@ public enum ArchiveFormat {
     SEVEN_Z("7Z", "7Z 压缩包", "7z", Backend.SEVENZIP, "SEVEN_ZIP", true, true, true, false,
             List.of("7z")),
     ZIP("ZIP", "ZIP 压缩包", "zip", Backend.ZIP4J, "ZIP", true, true, false, false,
-            List.of("zip", "zipx")),
+            List.of("zip", "zipx", "jar")),
     RAR("RAR", "RAR 压缩包", "rar", Backend.SEVENZIP, "RAR", false, false, false, false,
             List.of("rar")),
     TAR("TAR", "TAR 归档", "tar", Backend.STREAM_TAR, null, true, false, false, false,
@@ -66,7 +66,7 @@ public enum ArchiveFormat {
             List.of("xar")),
     UDF("UDF", "UDF 光盘映像", "udf", Backend.SEVENZIP, "UDF", false, false, false, false,
             List.of("udf")),
-    LZMA("LZMA", "LZMA 压缩文件", "lzma", Backend.SEVENZIP, "LZMA", false, false, false, true,
+    LZMA("LZMA", "LZMA 压缩文件", "lzma", Backend.STREAM_SINGLE, null, false, false, false, true,
             List.of("lzma"));
 
     public enum Backend {ZIP4J, SEVENZIP, STREAM_TAR, STREAM_SINGLE}
@@ -343,6 +343,7 @@ public enum ArchiveFormat {
             case BZ2 -> new BZip2CompressorInputStream(raw, true);
             case XZ -> new XZCompressorInputStream(raw, true);
             case ZST -> new ZstdCompressorInputStream(raw);
+            case LZMA -> new org.tukaani.xz.LZMAInputStream(raw, 256 * 1024);
             default -> throw new IOException("不是单文件压缩格式: " + singleFormat);
         };
     }

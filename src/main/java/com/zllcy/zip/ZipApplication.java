@@ -124,7 +124,6 @@ public final class ZipApplication extends Application {
         stage.setX(vb.getMinX() + (vb.getWidth() - startW) / 2);
         stage.setY(vb.getMinY() + (vb.getHeight() - startH) / 2);
         stage.show();
-        main.focusTable();
 
         String warning = passwordStore.loadWarning();
         if (warning != null && !warning.isBlank()) main.toast(warning);
@@ -137,6 +136,7 @@ public final class ZipApplication extends Application {
                 main.toast("无法打开命令行指定的路径：" + target);
             }
         }
+        main.focusInitialView();
     }
 
     /** 快捷操作模式下等待后台任务及对话框全部结束，然后自动退出。 */

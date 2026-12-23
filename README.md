@@ -16,7 +16,7 @@
   <img alt="Platform Windows" src="https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows&logoColor=white">
 </p>
 
-ZLLCY ZIP 是一款基于 JavaFX 21 与 JDK 21 的 Windows 桌面压缩 / 解压工具。支持 ZIP、7Z、RAR、TAR.* 等常见格式的解压与压缩包内浏览，支持 ZIP、7Z、TAR.* 等格式的创建与 AES-256 加密；内置常用解压密码库，使用 Windows DPAPI 加密保存；支持压缩文件关联，关联后可直接作为默认打开程序，并在资源管理器右键菜单中提供解压与压缩快捷操作。界面提供类资源管理器的文件浏览、后台任务队列与拖拽操作。
+ZLLCY ZIP 是一款基于 JavaFX 21 与 JDK 21 的 Windows 桌面压缩 / 解压工具。支持 ZIP、7Z、RAR、TAR.* 等常见格式的解压与压缩包内浏览，支持 ZIP、7Z、TAR.* 等格式的创建与 AES-256 加密；内置常用解压密码库，使用 Windows DPAPI 加密保存；可按后缀设置默认打开程序，也可独立启用资源管理器右键压缩和解压菜单。界面提供类资源管理器的文件浏览、后台任务队列与拖拽操作。
 
 ## 界面预览
 
@@ -32,7 +32,7 @@ ZLLCY ZIP 是一款基于 JavaFX 21 与 JDK 21 的 Windows 桌面压缩 / 解压
 
 ### 解压
 
-- **支持格式**：ZIP / ZIPX / 7Z / RAR（含 RAR5）/ TAR / TAR.GZ / TAR.BZ2 / TAR.XZ / TAR.ZST / GZ / BZ2 / XZ / ZST / ISO / CAB / ARJ / LZH / WIM / CPIO / RPM / CHM / XAR / UDF / LZMA。按文件头魔数自动识别格式，不完全依赖扩展名。
+- **支持格式**：ZIP / ZIPX / JAR / 7Z / RAR（含 RAR5）/ TAR / TAR.GZ / TAR.BZ2 / TAR.XZ / TAR.ZST / GZ / BZ2 / XZ / ZST / ISO / CAB / ARJ / LZH / WIM / CPIO / RPM / CHM / XAR / UDF / LZMA。按文件头魔数自动识别格式，不完全依赖扩展名。
 - **压缩包内浏览**：双击直接进入“压缩包模式”，支持子目录、面包屑导航、前进 / 后退、搜索过滤，显示原始大小、压缩后大小、修改时间、类型与加密标记。
 - **解压方式**：
   - **解压到…**：选择目标目录、冲突策略等完整选项。
@@ -41,7 +41,7 @@ ZLLCY ZIP 是一款基于 JavaFX 21 与 JDK 21 的 Windows 桌面压缩 / 解压
   - **右键快速解压**：主界面右键与资源管理器右键均可触发。
 - **同名冲突处理**：每次询问时可选择覆盖 / 跳过 / 重命名 / 取消；同名文件夹冲突同样可整体重命名（如 `文件夹 (1)`）后解压其中全部内容。也可在“设置”中预先配置默认冲突处理方式（每次询问 / 直接覆盖 / 跳过 / 自动重命名），配置后解压时自动生效。
 - **压缩包测试**：校验完整性，加密包会先走密码校验流程。
-- **单文件与复合格式**：`.gz / .bz2 / .xz / .zst` 直接解压为原文件；`.tar.gz` 等复合格式自动识别为 tar 归档。
+- **单文件与复合格式**：`.gz / .gzip / .bz2 / .bzip2 / .xz / .zst` 直接解压为原文件；`.tar.gz` 等复合格式自动识别为 tar 归档。
 
 ### 压缩
 
@@ -60,9 +60,11 @@ ZLLCY ZIP 是一款基于 JavaFX 21 与 JDK 21 的 Windows 桌面压缩 / 解压
 
 ### 文件关联与右键快捷操作（Windows）
 
-- **按需勾选后缀**：在 **设置 → 文件关联 → 管理文件关联…** 或 **工具 → 文件关联（勾选后缀）…** 中勾选需要关联的后缀（支持全选 / 取消全选），再点击“关联所选”或“取消所选关联”。可用后缀：
+- 首次配置且尚无关联时，默认勾选常用格式。点击“默认打开”下的“关联常用”可恢复预设，点击“保存”后生效，不影响右键解压列。
 
-  `.zip / .zipx / .7z / .rar / .tar / .tgz / .gz / .bz2 / .tbz / .tbz2 / .xz / .txz / .zst / .tzst / .iso / .cab / .arj / .lzh / .lha / .wim / .cpio / .rpm / .chm / .xar / .udf / .lzma`
+- 在 **工具 → 文件关联…** 或 **设置 → Windows 资源管理器 → 文件关联…** 中，按后缀分别勾选“默认打开”和“右键解压”，然后点击“保存”。两列均可全选或取消全选。可关联的后缀：
+
+  `.zip / .zipx / .jar / .7z / .rar / .tar / .tgz / .gz / .gzip / .bz2 / .bzip2 / .tbz / .tbz2 / .xz / .txz / .zst / .zstd / .tzst / .iso / .cab / .arj / .lzh / .lha / .wim / .cpio / .rpm / .chm / .xar / .udf / .lzma`
 
 - **仅写入当前用户**：所有注册表修改位于 `HKCU`，无需管理员权限；取消关联时自动恢复关联前的默认程序，并备份 / 恢复 Windows 10/11 的 `UserChoice` 与 `UserChoiceLatest` 记录。
 - **默认打开程序**：关联后双击压缩包直接以 `"ZLLCY ZIP.exe" "%1"` 打开，不再弹出“打开方式”选择框；文件图标变为 ZLLCY ZIP 图标。
@@ -80,7 +82,7 @@ ZLLCY ZIP 是一款基于 JavaFX 21 与 JDK 21 的 Windows 桌面压缩 / 解压
 
 - 快捷操作**不打开软件主界面**，仅在屏幕中央显示轻量进度卡片（当前文件、进度百分比与关闭 / 取消按钮），完成后自动退出。
 - Windows 11 新式右键菜单中，这些操作位于 **显示更多选项**。
-- 取消全部关联时会一并移除这些右键菜单项。
+- 只修改“右键解压”列会保留原有文件图标和默认打开方式。文件和文件夹的右键压缩操作可在列表下方单独开关。
 
 ### 文件管理
 
@@ -99,7 +101,7 @@ ZLLCY ZIP 是一款基于 JavaFX 21 与 JDK 21 的 Windows 桌面压缩 / 解压
 
 | 能力 | 格式 |
 | --- | --- |
-| 解压与浏览 | ZIP、ZIPX、7Z、RAR（含 RAR5）、TAR、TAR.GZ、TAR.BZ2、TAR.XZ、TAR.ZST、GZ、BZ2、XZ、ZST、ISO、CAB、ARJ、LZH / LHA、WIM、CPIO、RPM、CHM、XAR、UDF、LZMA |
+| 解压与浏览 | ZIP、ZIPX、JAR、7Z、RAR（含 RAR5）、TAR、TAR.GZ、TAR.BZ2、TAR.XZ、TAR.ZST、GZ、BZ2、XZ、ZST、ISO、CAB、ARJ、LZH / LHA、WIM、CPIO、RPM、CHM、XAR、UDF、LZMA |
 | 创建 | ZIP、7Z、TAR、TAR.GZ、TAR.BZ2、TAR.XZ、TAR.ZST、GZ、BZ2、XZ、ZST |
 | 加密 | ZIP（AES-256）、7Z（AES-256，可加密文件名） |
 
@@ -219,7 +221,8 @@ src/main/java/com/zllcy/zip/
 └── ui/                        # JavaFX 界面
     ├── MainWindow.java        # 主窗口、列表、右键菜单、快捷操作
     ├── TaskManager.java       # 后台任务与进度
-    ├── FileAssociations.java  # Windows 文件关联与右键菜单注册
+    ├── FileAssociations.java  # Windows 文件关联
+    ├── ExplorerMenu.java      # 资源管理器右键菜单注册与移除
     ├── UserChoiceHash.java    # Windows 11 UserChoiceLatest 哈希
     └── dialogs/               # 解压 / 压缩 / 密码 / 设置 / 关联等对话框
 src/main/resources/com/zllcy/zip/ui/app.css           # 界面主题样式

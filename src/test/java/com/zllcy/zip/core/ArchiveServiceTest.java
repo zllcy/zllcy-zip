@@ -19,6 +19,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.jar.JarEntry;
+import java.util.jar.JarOutputStream;
+import java.util.jar.Manifest;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -28,6 +31,38 @@ class ArchiveServiceTest {
 
     @TempDir
     Path tmp;
+
+    @Test
+    void extractsNamelessLzmaStream() throws Exception {
+        Path archive = tmp.resolve("sample.txt.lzma");
+        byte[] data = "archive check".getBytes(StandardCharsets.UTF_8);
+        try (var out = new org.tukaani.xz.LZMAOutputStream(Files.newOutputStream(archive),
+                new org.tukaani.xz.LZMA2Options(1), -1L)) {
+            out.write(data);
+        }
+        Path dest = tmp.resolve("out");
+        var result = ArchiveService.extract(archive, new ExtractionOptions(dest), null, null, null);
+        assertEquals(1, result.filesExtracted());
+        assertArrayEquals(data, Files.readAllBytes(dest.resolve("sample.txt")));
+    }
+
+    @Test
+    void extractsJarWithManifest() throws Exception {
+        Path archive = tmp.resolve("demo.JAR");
+        Manifest manifest = new Manifest();
+        manifest.getMainAttributes().putValue("Manifest-Version", "1.0");
+        try (JarOutputStream jar = new JarOutputStream(Files.newOutputStream(archive), manifest)) {
+            jar.putNextEntry(new JarEntry("assets/message.txt"));
+            jar.write("hello".getBytes(StandardCharsets.UTF_8));
+            jar.closeEntry();
+        }
+        assertEquals(ArchiveFormat.ZIP, ArchiveFormat.fromName("demo.JAR"));
+        assertEquals("demo", ArchiveFormat.baseName(archive));
+        Path dest = tmp.resolve("out");
+        ArchiveService.extract(archive, new ExtractionOptions(dest), null, null, null);
+        assertTrue(Files.exists(dest.resolve("META-INF/MANIFEST.MF")));
+        assertEquals("hello", Files.readString(dest.resolve("assets/message.txt")));
+    }
 
     private Path makeTree() throws IOException {
         Path root = tmp.resolve("src");
