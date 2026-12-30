@@ -87,6 +87,25 @@ class ArchiveServiceTest {
     // ------------------------------------------------------------------ 7z
 
     @Test
+    void sevenZipVolumesRoundTrip() throws Exception {
+        Path archive = tmp.resolve("数学.7z");
+        ArchiveService.compress(archive, ArchiveFormat.SEVEN_Z, new CompressionOptions(), List.of(makeTree()), null, null);
+        byte[] data = Files.readAllBytes(archive);
+        for (int i = 0; i < 3; i++) {
+            Files.write(tmp.resolve("数学.7z.00" + (i + 1)),
+                    java.util.Arrays.copyOfRange(data, i * data.length / 3, (i + 1) * data.length / 3));
+        }
+        Files.delete(archive);
+        Path first = tmp.resolve("数学.7z.001");
+        assertEquals("数学", ArchiveFormat.baseName(first.getFileName().toString()));
+        assertEquals(data.length, ArchiveService.list(first).archiveSize());
+        assertEquals(3, ArchiveService.extract(tmp.resolve("数学.7z.002"),
+                new ExtractionOptions(tmp.resolve("split-out")), null, null, null).filesExtracted());
+        Files.delete(tmp.resolve("数学.7z.002"));
+        assertThrows(ArchiveException.class, () -> ArchiveService.list(first));
+    }
+
+    @Test
     void sevenZipPlainRoundTrip() throws Exception {
         Path src = makeTree();
         Path archive = tmp.resolve("plain.7z");

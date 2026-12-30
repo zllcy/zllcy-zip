@@ -212,6 +212,8 @@ public enum ArchiveFormat {
     public static String baseName(String fileName) {
         if (fileName == null) return "";
         String lower = fileName.toLowerCase(Locale.ROOT);
+        var volume = SevenZipVolumes.SUFFIX.matcher(fileName);
+        if (volume.find()) return fileName.substring(0, volume.start());
         List<String> all = new ArrayList<>();
         for (ArchiveFormat f : values()) all.addAll(f.extensions);
         all.sort(Comparator.comparingInt(String::length).reversed());
@@ -242,6 +244,7 @@ public enum ArchiveFormat {
      * 对于 gz/bz2/xz/zst 会进一步判断内部是否为 tar。
      */
     public static ArchiveFormat detect(Path file) {
+        if (file.getFileName() != null && SevenZipVolumes.SUFFIX.matcher(file.getFileName().toString()).find()) return SEVEN_Z;
         byte[] head;
         try (InputStream in = Files.newInputStream(file)) {
             head = in.readNBytes(32774);

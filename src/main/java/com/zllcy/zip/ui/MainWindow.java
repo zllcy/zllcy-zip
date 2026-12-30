@@ -1865,6 +1865,7 @@ public final class MainWindow {
         Path base = initialDialogDirectory();
         if (base != null) chooser.setInitialDirectory(base.toFile());
         List<String> patterns = new ArrayList<>();
+        patterns.add("*.7z.001");
         for (ArchiveFormat f : ArchiveFormat.values()) {
             for (String ext : f.extensions()) patterns.add("*." + ext);
         }

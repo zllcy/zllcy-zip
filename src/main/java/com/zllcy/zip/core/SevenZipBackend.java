@@ -15,6 +15,7 @@ import net.sf.sevenzipjbinding.PropID;
 import net.sf.sevenzipjbinding.SevenZip;
 import net.sf.sevenzipjbinding.SevenZipException;
 import net.sf.sevenzipjbinding.impl.OutItemFactory;
+import net.sf.sevenzipjbinding.IInStream;
 import net.sf.sevenzipjbinding.impl.RandomAccessFileInStream;
 import net.sf.sevenzipjbinding.impl.RandomAccessFileOutStream;
 
@@ -73,11 +74,11 @@ final class SevenZipBackend {
 
     private static final class Opened implements Closeable {
         final IInArchive in;
-        final RandomAccessFile raf;
+        final IInStream stream;
 
-        Opened(IInArchive in, RandomAccessFile raf) {
+        Opened(IInArchive in, IInStream stream) {
             this.in = in;
-            this.raf = raf;
+            this.stream = stream;
         }
 
         @Override
@@ -87,33 +88,34 @@ final class SevenZipBackend {
             } catch (Exception ignored) {
             }
             try {
-                raf.close();
+                stream.close();
             } catch (Exception ignored) {
             }
         }
     }
 
-    private static Opened open(Path archive, ArchiveFormat format, String password) throws SevenZipException {
-        RandomAccessFile raf = null;
+    private static Opened open(Path archive, ArchiveFormat format, String password) throws SevenZipException, ArchiveException {
+        IInStream stream = null;
         try {
-            raf = new RandomAccessFile(archive.toFile(), "r");
-            RandomAccessFileInStream stream = new RandomAccessFileInStream(raf);
+            stream = format == ArchiveFormat.SEVEN_Z && SevenZipVolumes.SUFFIX.matcher(archive.getFileName().toString()).find()
+                    ? new SevenZipVolumes(archive)
+                    : new RandomAccessFileInStream(new RandomAccessFile(archive.toFile(), "r"));
             IInArchive in = password == null
                     ? SevenZip.openInArchive(bindingFormat(archive, format), stream)
                     : SevenZip.openInArchive(bindingFormat(archive, format), stream, password);
-            return new Opened(in, raf);
+            return new Opened(in, stream);
         } catch (SevenZipException e) {
-            if (raf != null) {
+            if (stream != null) {
                 try {
-                    raf.close();
+                    stream.close();
                 } catch (IOException ignored) {
                 }
             }
             throw e;
         } catch (IOException e) {
-            if (raf != null) {
+            if (stream != null) {
                 try {
-                    raf.close();
+                    stream.close();
                 } catch (IOException ignored) {
                 }
             }
@@ -159,7 +161,7 @@ final class SevenZipBackend {
             }
             long archiveSize = -1;
             try {
-                archiveSize = Files.size(archive);
+                archiveSize = o.stream instanceof SevenZipVolumes volumes ? volumes.size() : Files.size(archive);
             } catch (IOException ignored) {
             }
             return new ArchiveListing(archive, format, entries, hadPassword, archiveSize);
